@@ -1,0 +1,663 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>NookFinder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Comfortaa:wght@700&display=swap">
+<style>
+/* Layout: one phone-sized app. The hour-by-hour sound profile (bars in dB) is the recurring signature. */
+:root {
+  --bg: #e6e0ff; --surface: #ffffff; --sunk: #f1edff; --line: #d6cff5; --stroke: #1d1846;
+  --fg: #1d1846; --muted: #5a5480; --accent: #5b3df5; --on-accent: #ffffff; --accent-soft: #e0d9ff;
+  --quiet: #0b8a5a; --mid: #a86500; --loud: #d23a26;
+  --quiet-soft: #b9f5d8; --mid-soft: #ffe88a; --loud-soft: #ffc9bf;
+  --sunny: #ffd23f; --ink: #1d1846;
+  --display: "Comfortaa", "Segoe UI", Roboto, Arial, sans-serif;
+  --body: "Commissioner", "Segoe UI", Roboto, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15123a; --surface: #221d52; --sunk: #2c2666; --line: #453d85; --stroke: #b3a3ff;
+  --fg: #f5f2ff; --muted: #b7b0e0; --accent: #b3a3ff; --on-accent: #15123a; --accent-soft: #352d78;
+  --quiet: #5fe3ab; --mid: #ffc94d; --loud: #ff8f7d;
+  --quiet-soft: #124a39; --mid-soft: #4e3f0f; --loud-soft: #5a241c;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #15123a; --surface: #221d52; --sunk: #2c2666; --line: #453d85; --stroke: #b3a3ff;
+  --fg: #f5f2ff; --muted: #b7b0e0; --accent: #b3a3ff; --on-accent: #15123a; --accent-soft: #352d78;
+  --quiet: #5fe3ab; --mid: #ffc94d; --loud: #ff8f7d;
+  --quiet-soft: #124a39; --mid-soft: #4e3f0f; --loud-soft: #5a241c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.45; overflow: hidden; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; text-align: left; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3, p { margin: 0; }
+
+.stage { height: 100%; display: flex; justify-content: center; align-items: center; gap: 48px; }
+.note { display: none; width: 270px; color: var(--muted); }
+.note h2 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.1; color: var(--fg); margin-bottom: 12px; }
+.note ol { margin: 14px 0 0; padding-left: 20px; display: grid; gap: 7px; }
+.phone { width: 100%; height: 100%; background: var(--bg); display: flex; flex-direction: column; overflow: hidden; position: relative; }
+@media (min-width: 520px) and (min-height: 640px) {
+  .phone { width: 400px; height: min(860px, calc(100% - 32px)); border: 1px solid var(--line); border-radius: 30px; box-shadow: 0 18px 50px rgb(20 42 43 / .18); }
+}
+@media (min-width: 840px) { .note { display: block; } }
+
+.screen { flex: 1; min-height: 0; overflow-y: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 24px; display: flex; flex-direction: column; gap: 18px; }
+.topline { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+.brand { font-family: var(--display); font-size: 19px; color: var(--fg); }
+.sample { border: 1px solid var(--line); border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
+h1 { font-family: var(--display); font-weight: 400; font-size: 31px; line-height: 1.12; text-wrap: balance; }
+.lead { color: var(--muted); }
+.label { font-size: 13px; font-weight: 600; margin-bottom: 7px; }
+.group { display: flex; flex-direction: column; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip { padding: 8px 12px; min-height: 38px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; font-weight: 500; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; font-size: 14px; font-weight: 500; }
+.switch { flex: none; width: 40px; height: 23px; border-radius: 99px; background: var(--line); position: relative; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: var(--surface); transition: left .15s; }
+[aria-pressed="true"] .switch { background: var(--accent); }
+[aria-pressed="true"] .switch::after { left: 20px; }
+
+.pick { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 15px; display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.pick-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.pick-head > div:first-child { min-width: 0; }
+.kicker { font-size: 12px; color: var(--muted); font-weight: 600; }
+.pick h2, .place-title { font-size: 18px; font-weight: 600; line-height: 1.25; }
+.when { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pct { font-family: var(--display); font-size: 50px; line-height: .95; white-space: nowrap; flex: none; text-align: right; }
+.pct small { font-size: .55em; }
+.pct-cap { display: block; font-family: var(--body); font-size: 11px; line-height: 1.2; color: var(--muted); margin-top: 4px; }
+.t-quiet { color: var(--quiet); } .t-mid { color: var(--mid); } .t-loud { color: var(--loud); }
+.why { font-size: 14px; }
+.next { border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; }
+.cta { display: block; width: 100%; text-align: center; padding: 13px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.cta:disabled { opacity: .45; }
+.ghost { display: block; width: 100%; text-align: center; padding: 11px; border-radius: 12px; border: 1px solid var(--line); font-weight: 500; }
+.back { font-size: 14px; font-weight: 500; color: var(--accent); min-height: 32px; }
+
+.rows { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 0; border-top: 1px solid var(--line); }
+.row > div:first-child { min-width: 0; }
+.row b { font-weight: 600; display: block; }
+.row .sub { font-size: 13px; color: var(--muted); display: block; }
+.row .val { font-family: var(--display); font-size: 27px; flex: none; }
+.section-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+
+/* Sound profile */
+.bars { position: relative; height: 112px; display: flex; align-items: flex-end; gap: 3px; border-bottom: 1px solid var(--muted); }
+.bars.small { height: 44px; }
+.bar { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; position: relative; z-index: 1; }
+.bar i { display: block; width: 100%; border-radius: 3px 3px 0 0; opacity: .32; }
+.bar.on i { opacity: 1; }
+.bar.closed i { background: var(--line) !important; opacity: 1; }
+.c-quiet i { background: var(--quiet); } .c-mid i { background: var(--mid); } .c-loud i { background: var(--loud); }
+.grid { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--line); font-size: 10px; color: var(--muted); line-height: 1; padding-top: 2px; }
+.hours { display: flex; gap: 3px; margin-top: 4px; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hours span { flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: visible; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stat { background: var(--sunk); border-radius: 10px; padding: 9px 10px; }
+.stat b { display: block; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: var(--muted); }
+.reasons { display: grid; gap: 9px; }
+.reason { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; font-size: 14px; align-items: start; }
+.sign { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; line-height: 1; }
+.sign.pos { background: var(--quiet-soft); color: var(--quiet); }
+.sign.neg { background: var(--loud-soft); color: var(--loud); }
+.facts { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; }
+.facts span { padding: 3px 9px; border-radius: 99px; background: var(--sunk); }
+
+/* Map */
+.map { width: 100%; display: block; background: var(--sunk); border-radius: 16px; }
+.map .street { stroke: var(--surface); fill: none; }
+.map .park { fill: var(--quiet-soft); }
+.map text { font-family: var(--body); }
+.map .pin { cursor: pointer; }
+.map .pin-label { font-size: 13px; font-weight: 700; fill: var(--surface); text-anchor: middle; dominant-baseline: central; }
+.map .you { fill: var(--accent); }
+.map .you-t { font-size: 11px; font-weight: 600; fill: var(--accent); }
+.f-quiet { fill: var(--quiet); } .f-mid { fill: var(--mid); } .f-loud { fill: var(--loud); }
+.f-closed { fill: var(--muted); }
+.sel-ring { fill: none; stroke: var(--fg); stroke-width: 2.5; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; background: var(--dot); }
+
+/* Session */
+.session { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; text-align: center; align-items: center; }
+.timer { font-family: var(--display); font-size: 62px; line-height: 1; font-variant-numeric: tabular-nums; }
+.pulse { display: flex; align-items: center; gap: 4px; height: 56px; }
+.pulse i { width: 6px; border-radius: 3px; background: var(--quiet); animation: pulse 1.7s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scaleY(.45); } }
+@media (prefers-reduced-motion: reduce) { .pulse i { animation: none; } .switch::after { transition: none; } }
+
+.delta { display: flex; align-items: center; justify-content: center; gap: 16px; font-family: var(--display); font-size: 46px; line-height: 1; }
+.delta .arrow { font-family: var(--body); font-size: 22px; color: var(--muted); }
+.delta-box { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; text-align: center; display: grid; gap: 8px; }
+
+.dock { flex: none; display: grid; gap: 10px; background: var(--surface); border-top: 1px solid var(--line); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px; }
+.dock-pick { display: grid; gap: 8px; width: 100%; }
+.dock .pick-head h2 { font-size: 17px; font-weight: 600; line-height: 1.25; }
+.dock .pct { font-size: 42px; }
+.nav { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface); border-top: 1px solid var(--line); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.nav button { padding: 11px 4px 12px; text-align: center; font-size: 13px; font-weight: 500; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.nav button[aria-current="page"] { color: var(--accent); font-weight: 700; }
+.nav svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; padding: 18px; color: var(--muted); }
+
+/* Playful layer: sticker controls, the mascot, points and badges */
+h1 { font-weight: 700; font-size: 25px; line-height: 1.22; }
+.brand { font-weight: 700; font-size: 17px; }
+.note h2 { font-weight: 700; font-size: 28px; }
+.pct, .row .val, .delta, .timer { font-weight: 700; letter-spacing: -.03em; }
+.pct { font-size: 40px; }
+.pct-cap { letter-spacing: 0; font-weight: 500; }
+.timer { font-size: 46px; }
+.delta { font-size: 36px; }
+.chip, .toggle, .pick, .cta, .ghost, .dock-pick, .delta-box, .bubble { border: 2px solid var(--stroke); box-shadow: 3px 3px 0 var(--stroke); }
+.chip, .cta, .ghost, .pick, .dock-pick { transition: transform .08s, box-shadow .08s; }
+.chip:active, .cta:active:not(:disabled), .ghost:active, .pick:active, .dock-pick:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--stroke); }
+.chip { border-radius: 14px; font-weight: 600; }
+.chip[aria-pressed="true"] { background: var(--sunny); border-color: var(--stroke); color: var(--ink); }
+.toggle { border-radius: 14px; }
+.cta { background: var(--accent); border-radius: 16px; font-size: 16px; font-weight: 700; }
+.ghost { background: var(--surface); border-radius: 16px; font-weight: 600; }
+.pick, .delta-box { border-radius: 20px; }
+.surprise { align-self: flex-start; background: var(--accent-soft); }
+.dock { border-top: 2px solid var(--stroke); }
+.dock.tone-quiet { background: var(--quiet-soft); }
+.dock.tone-mid { background: var(--mid-soft); }
+.dock.tone-loud { background: var(--loud-soft); }
+.dock-pick { background: var(--surface); border-radius: 18px; padding: 10px 12px; }
+.dock-row { display: flex; align-items: center; gap: 10px; }
+.dock-row > .dock-text { flex: 1; min-width: 0; }
+.dock-row .pct-cap { display: none; }
+.joke { font-size: 13px; font-weight: 500; }
+.mascot { flex: none; display: block; }
+.m-zen { animation: bob 2.6s ease-in-out infinite; }
+.m-ugh { animation: shake .45s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+@keyframes shake { 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+.say { display: flex; align-items: center; gap: 10px; }
+.bubble { flex: 1; min-width: 0; background: var(--surface); border-radius: 16px; padding: 9px 12px; font-size: 14px; font-weight: 500; }
+.rank { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-weight: 700; background: var(--sunk); color: var(--fg); }
+.rank.r1 { background: var(--sunny); color: var(--ink); border: 2px solid var(--stroke); }
+.row.ranked { justify-content: flex-start; }
+.row.ranked > div:nth-child(2) { flex: 1; min-width: 0; }
+.nav button[aria-current="page"] svg { background: var(--sunny); color: var(--ink); border-radius: 10px; box-sizing: content-box; padding: 2px 10px; }
+.map .park { stroke: var(--quiet); stroke-width: 1; }
+.map .pin circle:not(.sel-ring) { stroke: var(--stroke); stroke-width: 2; }
+.level { background: var(--accent); color: var(--on-accent); border: 2px solid var(--stroke); box-shadow: 3px 3px 0 var(--stroke); border-radius: 20px; padding: 13px; display: flex; gap: 12px; align-items: center; }
+.level > div { flex: 1; min-width: 0; }
+.level b { font-family: var(--display); font-size: 15px; display: block; }
+.level small { font-size: 12px; }
+.xp { height: 10px; border-radius: 99px; background: var(--on-accent); overflow: hidden; margin: 6px 0 4px; }
+.xp i { display: block; height: 100%; background: var(--sunny); }
+.badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.badge { background: var(--sunk); border-radius: 14px; padding: 10px; font-size: 12px; color: var(--muted); }
+.badge b { display: block; font-size: 14px; color: var(--fg); }
+.badge .emo { font-size: 22px; line-height: 1.2; display: block; }
+.badge.locked .emo { filter: grayscale(1); opacity: .45; }
+.badge.got { background: var(--mid-soft); }
+.reward { background: var(--mid-soft); border: 2px solid var(--stroke); border-radius: 16px; padding: 10px 12px; font-weight: 600; font-size: 14px; }
+.confetti { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; z-index: 5; animation: fall 1.7s ease-in forwards; }
+@keyframes fall { to { transform: translateY(880px) rotate(540deg); opacity: .7; } }
+@media (prefers-reduced-motion: reduce) { .m-zen, .m-ugh { animation: none; } .chip, .cta, .ghost, .pick, .dock-pick { transition: none; } }
+</style>
+
+<div class="stage" lang="el">
+  <aside class="note">
+    <h2>NookFinder</h2>
+    <p>Προβλέπει πόσο καλά θα δουλέψεις σε κάθε χώρο και ώρα, ανάλογα με το τι έχεις να κάνεις.</p>
+    <ol>
+      <li>Άλλαξε τη δουλειά και τον χρόνο σου.</li>
+      <li>Άνοιξε μια πρόταση και πάτα σε άλλη ώρα.</li>
+      <li>Ξεκίνα συνεδρία και βαθμολόγησέ τη.</li>
+      <li>Δες πώς αλλάζει η επόμενη πρόβλεψη.</li>
+    </ol>
+  </aside>
+  <main class="phone" id="app"></main>
+</div>
+
+<script>
+const H0 = 8;
+const hhmm = h => String(h).padStart(2, '0') + ':00';
+const N = null;
+const PLACES = [
+  { id:'lib', name:'Βιβλιοθήκη Σχολής', type:'Βιβλιοθήκη', walk:4, wifi:.9, outlets:.5, talk:false, cost:'Δωρεάν', x:150, y:128,
+    noise:[36,38,40,42,44,46,47,47,45,43,41,38,N,N,N], crowd:[15,30,55,70,80,85,85,80,70,55,40,25,N,N,N] },
+  { id:'anag', name:'Δημοτικό Αναγνωστήριο', type:'Αναγνωστήριο', walk:14, wifi:.5, outlets:.4, talk:false, cost:'Δωρεάν', x:286, y:60,
+    noise:[N,35,36,37,38,39,40,41,42,42,41,39,37,N,N], crowd:[N,10,20,30,35,40,45,55,65,70,60,40,20,N,N] },
+  { id:'cafe1', name:'Καφέ Χαμηλόφωνο', type:'Καφέ', walk:6, wifi:.8, outlets:.8, talk:true, cost:'Με κατανάλωση', x:86, y:188,
+    noise:[44,46,48,52,56,58,55,52,54,58,62,65,66,64,60], crowd:[15,25,35,50,65,70,55,45,55,70,85,90,90,80,60] },
+  { id:'cafe2', name:'Καφέ Νότα', type:'Καφέ', walk:3, wifi:.9, outlets:.4, talk:true, cost:'Με κατανάλωση', x:218, y:176,
+    noise:[50,54,60,64,68,70,68,64,62,64,68,72,74,74,72], crowd:[20,35,55,70,80,85,75,65,60,70,85,95,95,90,80] },
+  { id:'atrium', name:'Αίθριο Σχολής', type:'Κοινόχρηστος χώρος', walk:2, wifi:.7, outlets:.3, talk:true, cost:'Δωρεάν', x:178, y:76,
+    noise:[48,58,68,70,72,74,72,66,60,56,52,48,N,N,N], crowd:[20,50,75,80,85,90,80,60,45,35,25,15,N,N,N] },
+  { id:'cowork', name:'Το Κοινό Τραπέζι', type:'Χώρος συνεργασίας', walk:18, wifi:1, outlets:1, talk:true, cost:'6 € την ημέρα', x:300, y:206,
+    noise:[N,44,46,48,50,50,50,50,50,52,52,50,46,N,N], crowd:[N,20,35,50,60,65,60,55,55,60,55,40,25,N,N] },
+  { id:'room', name:'Φοιτητική Λέσχη, 2ος όροφος', type:'Χώρος μελέτης', walk:8, wifi:.6, outlets:.6, talk:true, cost:'Δωρεάν', x:62, y:82,
+    noise:[N,42,46,50,54,58,58,54,50,48,46,44,N,N,N], crowd:[N,15,30,45,60,70,70,55,45,40,30,20,N,N,N] },
+];
+const byId = id => PLACES.find(p => p.id === id);
+const TASKS = {
+  read:   { label:'Διάβασμα', emo:'📚', ideal:41, wifi:.2, outlets:.4, talk:false },
+  write:  { label:'Εργασία σε laptop', emo:'💻', ideal:48, wifi:.6, outlets:1, talk:false },
+  online: { label:'Online μάθημα', emo:'🎧', ideal:52, wifi:1.4, outlets:.6, talk:true },
+  group:  { label:'Ομαδική μελέτη', emo:'👯', ideal:58, wifi:.4, outlets:.5, talk:true },
+};
+const seedProfile = () => ({
+  aff: { lib:.5, anag:0, cafe1:.35, cafe2:-.6, atrium:-.5, cowork:0, room:.1 },
+  offset: { lib:0, anag:0, cafe1:0, cafe2:0, atrium:0, cowork:0, room:0 },
+  hourFit: [.3,.7,.9,.9,.6,.1,-.2,0,.3,.4,.3,.1,-.2,-.5,-.7],
+  history: [
+    { place:'lib', task:'read', when:'Δευτέρα, 09:00', p:.84, outcome:1 },
+    { place:'cafe2', task:'read', when:'Κυριακή, 18:00', p:.31, outcome:0 },
+    { place:'cafe1', task:'write', when:'Παρασκευή, 10:00', p:.72, outcome:1 },
+    { place:'lib', task:'write', when:'Πέμπτη, 16:00', p:.66, outcome:.5 },
+    { place:'atrium', task:'group', when:'Τρίτη, 12:00', p:.44, outcome:0 },
+    { place:'cafe1', task:'online', when:'Δευτέρα, 17:00', p:.61, outcome:1 },
+    { place:'room', task:'group', when:'Παρασκευή, 15:00', p:.70, outcome:1 },
+    { place:'lib', task:'read', when:'Τετάρτη, 10:00', p:.88, outcome:1 },
+  ],
+});
+
+const S = {
+  tab:'plan', view:'home',
+  plan:{ task:'read', dur:3, day:0, after:false, walk:20 },
+  place:null, start:null, mapHour:11, mapPlace:'lib',
+  session:null, rating:{ outcome:null, noise:0 }, learned:null,
+  u:seedProfile(),
+};
+
+/* Predictive model: a logistic score built from forecast conditions and the learned profile. */
+function forecast(p, h, day) {
+  const i = h - H0;
+  if (i < 0 || i >= p.noise.length || p.noise[i] === null) return null;
+  return { noise: p.noise[i] - (day ? 1 : 0) + S.u.offset[p.id], crowd: Math.round(p.crowd[i] * (day ? .9 : 1)) };
+}
+function evaluate(p, taskId, start, dur, day) {
+  const t = TASKS[taskId];
+  let n = 0, c = 0, fit = 0;
+  for (let h = start; h < start + dur; h++) {
+    const f = forecast(p, h, day);
+    if (!f) return null;
+    n += f.noise; c += f.crowd; fit += S.u.hourFit[h - H0];
+  }
+  n /= dur; c /= dur; fit /= dur;
+  const parts = {
+    noise: 1 - Math.max(0, n - t.ideal) / 7 - Math.max(0, t.ideal - n - 8) / 12,
+    crowd: .7 - c / 100 * 1.8 - (c > 85 ? .5 : 0),
+    wifi: t.wifi * (p.wifi - .5) * 2,
+    outlets: t.outlets * (p.outlets - .5) * 2 * (dur >= 2 ? 1 : .5),
+    talk: t.talk && !p.talk ? -5 : 0,
+    walk: -(p.walk - 5) / 14,
+    hour: fit,
+    aff: S.u.aff[p.id],
+  };
+  const z = .5 - (dur - 2) * .15 + Object.values(parts).reduce((a, b) => a + b, 0);
+  const prob = 1 / (1 + Math.exp(-z));
+  return { place:p, task:taskId, start, dur, day, noise:Math.round(n), crowd:Math.round(c), parts, p:Math.min(.97, Math.max(.04, prob)) };
+}
+const earliest = day => day === 0 ? 11 : H0;
+function bestForPlace(p, plan, from = earliest(plan.day)) {
+  let best = null;
+  for (let h = from; h + plan.dur <= 23; h++) {
+    const e = evaluate(p, plan.task, h, plan.dur, plan.day);
+    if (e && (!best || e.p > best.p)) best = e;
+  }
+  return best;
+}
+function recommend(plan = S.plan) {
+  return PLACES.filter(p => p.walk <= plan.walk).map(p => bestForPlace(p, plan)).filter(Boolean).sort((a, b) => b.p - a.p);
+}
+function nextStep(top) {
+  const end = top.start + top.dur;
+  const o = PLACES.map(p => evaluate(p, 'online', end, 1, top.day)).filter(Boolean).sort((a, b) => b.p - a.p);
+  return o[0] || null;
+}
+
+/* Formatting */
+const pct = p => Math.round(p * 100);
+const pTone = p => p >= .7 ? 'quiet' : p >= .45 ? 'mid' : 'loud';
+const nTone = n => n <= 48 ? 'quiet' : n <= 60 ? 'mid' : 'loud';
+const range = e => `${hhmm(e.start)}–${hhmm(e.start + e.dur)}`;
+const dayName = d => d === 0 ? 'Σήμερα' : 'Αύριο';
+const visits = id => S.u.history.filter(h => h.place === id).length;
+function confidence(id) {
+  const v = visits(id);
+  if (v >= 3) return `Υψηλή βεβαιότητα: έχεις κάνει ${v} συνεδρίες εδώ.`;
+  if (v >= 1) return `Μέση βεβαιότητα: ${v === 1 ? 'έχεις κάνει 1 συνεδρία' : `έχεις κάνει ${v} συνεδρίες`} εδώ.`;
+  return 'Χαμηλή βεβαιότητα: δεν έχεις έρθει ξανά, οπότε η πρόβλεψη βασίζεται σε παρόμοιους χώρους.';
+}
+function reasons(e) {
+  const t = TASKS[e.task], x = e.parts, out = [];
+  out.push({ v:x.noise, t: x.noise >= 0 ? `Περίπου ${e.noise} dB: ταιριάζει σε ${t.label.toLowerCase()}.` : `Περίπου ${e.noise} dB: πιο δυνατά απ' όσο σε βολεύει για ${t.label.toLowerCase()}.` });
+  out.push({ v:x.crowd, t: x.crowd >= 0 ? `Αναμένεται κόσμος περίπου στο ${e.crowd}%, οπότε θα βρεις θέση εύκολα.` : `Αναμένεται κόσμος περίπου στο ${e.crowd}%, οπότε ίσως δυσκολευτείς να βρεις θέση.` });
+  out.push({ v:x.hour, t: x.hour >= 0 ? 'Αυτές τις ώρες συνήθως αποδίδεις καλά.' : 'Αυτές τις ώρες συνήθως αποδίδεις λιγότερο.' });
+  out.push({ v:x.aff, t: x.aff >= 0 ? 'Οι προηγούμενες συνεδρίες σου εδώ πήγαν καλά.' : 'Οι προηγούμενες συνεδρίες σου εδώ δεν πήγαν καλά.' });
+  out.push({ v:x.wifi, t: x.wifi >= 0 ? 'Το WiFi είναι αρκετά καλό για αυτή τη δουλειά.' : 'Το WiFi δεν είναι πολύ σταθερό.' });
+  out.push({ v:x.outlets, t: x.outlets >= 0 ? 'Έχει αρκετές πρίζες.' : 'Έχει λίγες πρίζες.' });
+  out.push({ v:x.walk, t: x.walk >= 0 ? `Είναι κοντά, ${e.place.walk} λεπτά με τα πόδια.` : `Είναι ${e.place.walk} λεπτά με τα πόδια.` });
+  if (x.talk) out.push({ v:x.talk, t:'Εδώ δεν επιτρέπεται να μιλάς, άρα δεν κάνει για αυτή τη δουλειά.' });
+  return out.filter(r => Math.abs(r.v) > .08).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+}
+/* Playful helpers: the mascot Ψιτ, noise comparisons, points and badges */
+const moodOf = p => p >= .7 ? 'zen' : p >= .45 ? 'ok' : 'ugh';
+function mascot(mood, size = 56) {
+  const ink = 'stroke="var(--ink)" stroke-width="4" stroke-linecap="round" fill="none"';
+  const dot = 'fill="var(--ink)"';
+  const face = {
+    zen: `<path d="M30 48q7-8 14 0M56 48q7-8 14 0" ${ink}/><path d="M38 64q12 11 24 0" ${ink}/>`,
+    ok: `<circle cx="37" cy="47" r="5" ${dot}/><circle cx="63" cy="47" r="5" ${dot}/><path d="M42 65q8 5 16 0" ${ink}/>`,
+    ugh: `<circle cx="37" cy="46" r="9" fill="#fff" stroke="var(--ink)" stroke-width="3"/><circle cx="63" cy="46" r="9" fill="#fff" stroke="var(--ink)" stroke-width="3"/><circle cx="37" cy="46" r="3" ${dot}/><circle cx="63" cy="46" r="3" ${dot}/><path d="M36 69q5-6 9 0t9 0 9 0" ${ink}/><ellipse cx="11" cy="46" rx="8" ry="11" fill="var(--sunny)" stroke="var(--ink)" stroke-width="3"/><ellipse cx="89" cy="46" rx="8" ry="11" fill="var(--sunny)" stroke="var(--ink)" stroke-width="3"/>`,
+  }[mood];
+  return `<svg class="mascot m-${mood}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="28" cy="19" r="9" fill="var(--sunny)" stroke="var(--ink)" stroke-width="3"/><circle cx="72" cy="19" r="9" fill="var(--sunny)" stroke="var(--ink)" stroke-width="3"/><path d="M50 13c24 0 38 17 38 41 0 24-16 36-38 36S12 78 12 54c0-24 14-41 38-41z" fill="var(--sunny)" stroke="var(--ink)" stroke-width="3"/>${face}</svg>`;
+}
+function noiseJoke(n) {
+  if (n <= 38) return 'ακούς μέχρι και τις σκέψεις σου';
+  if (n <= 45) return 'σαν ψυγείο που βουίζει';
+  if (n <= 52) return 'σαν ψίθυροι από το διπλανό τραπέζι';
+  if (n <= 60) return 'σαν κανονική κουβέντα δίπλα σου';
+  if (n <= 68) return 'σαν καφετιέρα στο φουλ';
+  return 'σαν ηλεκτρική σκούπα στο αυτί σου';
+}
+const verdict = p => p >= .7 ? 'Αυτή είναι η γωνιά σου!' : p >= .45 ? 'Παλεύεται. Πάρε και ακουστικά.' : 'Ούτε να το σκέφτεσαι!';
+const HEADLINES = {
+  read:'Πού θα στρωθείς για διάβασμα;',
+  write:'Πού θα βγάλεις την εργασία;',
+  online:'Πού θα μπεις στο μάθημα χωρίς φασαρία;',
+  group:'Πού θα μαζευτεί η παρέα για διάβασμα;',
+};
+function badgeList() {
+  const h = S.u.history, used = new Set(h.map(x => x.place));
+  return [
+    { emo:'🌅', name:'Πρωινός τύπος', desc:'Συνεδρία πριν τις 11:00', got:h.some(x => { const m = x.when.match(/(\d\d):00/); return m && +m[1] < 11; }) },
+    { emo:'🗺️', name:'Εξερευνητής', desc:'5 διαφορετικοί χώροι', got:used.size >= 5 },
+    { emo:'🥷', name:'Νίντζα της σιωπής', desc:'3 συνεδρίες στη Βιβλιοθήκη', got:h.filter(x => x.place === 'lib').length >= 3 },
+    { emo:'🏃', name:'Μαραθώνιος', desc:'9 συνεδρίες', got:h.length >= 9 },
+    { emo:'🎯', name:'Στο κέντρο', desc:'12 συνεδρίες', got:h.length >= 12 },
+    { emo:'🧭', name:'Παντού', desc:'Και οι 7 χώροι', got:used.size >= 7 },
+  ];
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const app = document.getElementById('app');
+  const colors = ['var(--sunny)', 'var(--accent)', 'var(--loud)', 'var(--quiet)'];
+  for (let i = 0; i < 44; i++) {
+    const c = document.createElement('i');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.background = colors[i % colors.length];
+    c.style.animationDelay = Math.random() * .5 + 's';
+    app.appendChild(c);
+    setTimeout(() => c.remove(), 2400);
+  }
+}
+const pctBlock = (p, cap = 'πιθανότητα να πετύχεις τον στόχο') =>
+  `<div class="pct t-${pTone(p)}">${pct(p)}<small>%</small><span class="pct-cap">${cap}</span></div>`;
+
+function barsHTML(p, day, sel, small) {
+  const hrs = p.noise.map((_, i) => i + H0);
+  const heightOf = n => Math.max(4, (n - 30) / 50 * 100);
+  const grid = small ? '' : [40, 60].map(d => `<div class="grid" style="bottom:${(d - 30) / 50 * 100}%">${d} dB</div>`).join('');
+  const bars = hrs.map(h => {
+    const f = forecast(p, h, day);
+    const on = sel && h >= sel.start && h < sel.start + sel.dur;
+    const cls = f ? `c-${nTone(f.noise)}${on ? ' on' : ''}` : 'closed';
+    const hgt = f ? heightOf(f.noise) : 3;
+    if (small) return `<div class="bar ${cls}"><i style="height:${hgt}%"></i></div>`;
+    const canStart = sel && evaluate(p, sel.task, h, sel.dur, day) && (day > 0 || h >= 11);
+    const lab = f ? `${hhmm(h)}, περίπου ${f.noise} dB` : `${hhmm(h)}, κλειστά`;
+    return `<button class="bar ${cls}" data-act="start" data-h="${h}" aria-label="${lab}" ${canStart ? '' : 'disabled'}><i style="height:${hgt}%"></i></button>`;
+  }).join('');
+  const hours = small ? '' : `<div class="hours" aria-hidden="true">${hrs.map(h => `<span>${(h - H0) % 3 === 0 ? h : ''}</span>`).join('')}</div>`;
+  return `<div class="bars${small ? ' small' : ''}">${grid}${bars}</div>${hours}`;
+}
+
+/* Screens */
+const chip = (act, val, cur, label) => `<button class="chip" id="${act}-${val}" data-act="${act}" data-v="${val}" aria-pressed="${String(val) === String(cur)}">${label}</button>`;
+function viewHome() {
+  const P = S.plan, recs = recommend(), top = recs[0];
+  const nx = top && P.after ? nextStep(top) : null;
+  return `<div class="screen">
+    <div class="topline"><span class="brand">NookFinder</span><span class="sample">Δείγμα δεδομένων</span></div>
+    <div class="say">${mascot('zen', 62)}<div style="min-width:0"><h1>${HEADLINES[P.task]}</h1><p class="lead" style="margin-top:4px">Είμαι ο Ψιτ. Πες μου τι έχεις να κάνεις και θα προβλέψω πού θα σου βγει.</p></div></div>
+    <button class="chip surprise" id="surprise" data-act="surprise">🎲 Αιφνιδίασέ με</button>
+    <div class="group">
+      <div><div class="label">Τι έχεις να κάνεις;</div><div class="chips">${Object.entries(TASKS).map(([k, t]) => chip('task', k, P.task, `${t.emo} ${t.label}`)).join('')}</div></div>
+      <div><div class="label">Πόσο χρόνο χρειάζεσαι;</div><div class="chips">${[1, 2, 3, 4].map(d => chip('dur', d, P.dur, d === 1 ? '1 ώρα' : `${d} ώρες`)).join('')}</div></div>
+      <div><div class="label">Πότε;</div><div class="chips">${chip('day', 0, P.day, 'Σήμερα, από τις 11:00')}${chip('day', 1, P.day, 'Αύριο')}</div></div>
+      <div><div class="label">Πόσο θα περπατούσες το πολύ;</div><div class="chips">${[5, 10, 20].map(w => chip('walk', w, P.walk, `${w} λεπτά`)).join('')}</div></div>
+      <button class="toggle" id="after" data-act="after" aria-pressed="${P.after}"><span>Μετά έχω και online μάθημα (1 ώρα)</span><span class="switch"></span></button>
+    </div>
+  </div>
+  <section class="dock ${top ? `tone-${pTone(top.p)}` : ''}" aria-live="polite">
+    ${top ? `<button class="dock-pick" data-act="open" data-id="${top.place.id}" data-h="${top.start}">
+      <div class="dock-row">${mascot(moodOf(top.p), 50)}<div class="dock-text pick-head" style="display:block"><div class="kicker">Η καλύτερη γωνιά σου</div><h2>${top.place.name}</h2><div class="when">${dayName(P.day)}, ${range(top)}</div></div>${pctBlock(top.p)}</div>
+      <div class="joke">${top.noise} dB: ${noiseJoke(top.noise)}</div>
+      ${nx ? `<div class="next"><b>Μετά, ${range(nx)}:</b> online μάθημα ${nx.place.id === top.place.id ? 'στον ίδιο χώρο' : `εδώ: ${nx.place.name}`} (${pct(nx.p)}%)</div>` : ''}
+    </button>
+    <button class="cta" data-act="results">Δες και τις ${recs.length} επιλογές</button>`
+    : `<div class="empty">Δεν βρήκα χώρο ανοιχτό για ${P.dur === 1 ? '1 ώρα' : `${P.dur} ώρες`} σε αυτή την απόσταση. Δοκίμασε περισσότερα λεπτά ή λιγότερο χρόνο.</div>`}
+  </section>`;
+}
+function viewResults() {
+  const recs = recommend();
+  return `<div class="screen">
+    <button class="back" data-act="home">‹ Άλλαξε τι θέλεις να κάνεις</button>
+    <div class="say">${mascot(moodOf(recs[0]?.p ?? 0), 62)}<div style="min-width:0"><h1>Η κατάταξη των γωνιών</h1><p class="lead" style="margin-top:4px">${TASKS[S.plan.task].label}, ${S.plan.dur === 1 ? '1 ώρα' : `${S.plan.dur} ώρες`}, ${dayName(S.plan.day).toLowerCase()}. Για κάθε χώρο βλέπεις την καλύτερη ώρα.</p></div></div>
+    <div class="rows">${recs.map((e, i) => `<button class="row ranked" data-act="open" data-id="${e.place.id}" data-h="${e.start}">
+      <span class="rank ${i === 0 ? 'r1' : ''}">${i + 1}</span><div><b>${e.place.name}</b><span class="sub">${range(e)} · ${e.noise} dB · ${e.place.walk} λεπτά</span><span class="sub">${e.place.cost}</span></div>
+      <span class="val t-${pTone(e.p)}">${pct(e.p)}%</span></button>`).join('')}</div>
+  </div>`;
+}
+function viewPlace() {
+  const p = byId(S.place), P = S.plan;
+  const e = evaluate(p, P.task, S.start, P.dur, P.day);
+  const r = reasons(e);
+  return `<div class="screen">
+    <button class="back" data-act="${S.tab === 'map' ? 'tab-map' : 'results'}">‹ Πίσω</button>
+    <div class="pick-head"><div><h1 style="font-size:27px">${p.name}</h1><div class="when" style="margin-top:4px">${p.type} · ${dayName(P.day)}, ${range(e)}</div></div>${pctBlock(e.p)}</div>
+    <div class="say">${mascot(moodOf(e.p), 54)}<div class="bubble"><b>${verdict(e.p)}</b> ${e.noise} dB: ${noiseJoke(e.noise)}.</div></div>
+    <div><div class="section-title">Πρόβλεψη θορύβου ανά ώρα</div><p class="lead" style="font-size:13px;margin-bottom:10px">Πάτα μια μπάρα για να ξεκινήσεις άλλη ώρα. Η πιθανότητα αλλάζει αμέσως.</p>${barsHTML(p, P.day, e)}</div>
+    <div class="stats">
+      <div class="stat"><b class="t-${nTone(e.noise)}">${e.noise} dB</b><span>θόρυβος</span></div>
+      <div class="stat"><b>${e.crowd}%</b><span>κόσμος</span></div>
+      <div class="stat"><b>${p.walk}′</b><span>με τα πόδια</span></div>
+    </div>
+    <div><div class="section-title">Γιατί αυτή η πρόβλεψη</div><div class="reasons">${r.map(x => `<div class="reason"><span class="sign ${x.v >= 0 ? 'pos' : 'neg'}" aria-label="${x.v >= 0 ? 'Βοηθά' : 'Δυσκολεύει'}">${x.v >= 0 ? '+' : '−'}</span><span>${x.t}</span></div>`).join('')}</div>
+    <p class="lead" style="font-size:13px;margin-top:10px">${confidence(p.id)}</p></div>
+    <div class="facts"><span>${p.cost}</span><span>${p.talk ? 'Επιτρέπεται η ομιλία' : 'Απόλυτη ησυχία'}</span><span>WiFi ${p.wifi >= .8 ? 'πολύ καλό' : p.wifi >= .6 ? 'καλό' : 'μέτριο'}</span><span>Πρίζες: ${p.outlets >= .7 ? 'πολλές' : p.outlets >= .45 ? 'αρκετές' : 'λίγες'}</span></div>
+    <button class="cta" data-act="begin">Ξεκίνα συνεδρία εδώ</button>
+  </div>`;
+}
+function viewMap() {
+  const P = S.plan;
+  return `<div class="screen">
+    <div class="topline"><span class="brand">Χάρτης ανά ώρα</span><span class="sample">Δείγμα δεδομένων</span></div>
+    <p class="lead">Μετακίνησε την ώρα και δες πώς αλλάζει η πιθανότητα σε κάθε χώρο για ${TASKS[P.task].label.toLowerCase()}, ${P.dur === 1 ? '1 ώρα' : `${P.dur} ώρες`}.</p>
+    <svg class="map" id="map" viewBox="0 0 360 260" role="group" aria-label="Χάρτης χώρων με την πιθανότητα επιτυχίας"></svg>
+    <div class="legend"><span style="--dot:var(--quiet)">70% και πάνω</span><span style="--dot:var(--mid)">45–69%</span><span style="--dot:var(--loud)">Κάτω από 45%</span><span style="--dot:var(--muted)">Δεν γίνεται</span></div>
+    <div><label class="label" for="mapHour" style="display:block">Έναρξη: <span id="mapHourText">${hhmm(S.mapHour)}</span>, ${dayName(P.day).toLowerCase()}</label>
+      <input type="range" id="mapHour" min="${earliest(P.day)}" max="21" step="1" value="${S.mapHour}"></div>
+    <div id="mapCard"></div>
+  </div>`;
+}
+function drawMap() {
+  const svg = document.getElementById('map'); if (!svg) return;
+  const P = S.plan;
+  const streets = `<rect class="park" x="120" y="205" width="100" height="55"/>
+    <g class="street" stroke-width="9"><path class="street" d="M0 40 L360 112"/><path class="street" d="M0 150 L360 150"/><path class="street" d="M120 0 L120 260"/><path class="street" d="M250 0 L250 260"/><path class="street" d="M30 260 L360 10"/></g>`;
+  const pins = PLACES.map(p => {
+    const e = evaluate(p, P.task, S.mapHour, P.dur, P.day);
+    const tone = e ? pTone(e.p) : 'closed';
+    return `<g class="pin" data-act="mapPin" data-id="${p.id}" role="button" tabindex="0" aria-label="${p.name}: ${e ? pct(e.p) + '%' : 'κλειστά αυτή την ώρα'}">
+      ${S.mapPlace === p.id ? `<circle class="sel-ring" cx="${p.x}" cy="${p.y}" r="21"/>` : ''}
+      <circle class="f-${tone}" cx="${p.x}" cy="${p.y}" r="17"/><text class="pin-label" x="${p.x}" y="${p.y}">${e ? pct(e.p) : '–'}</text></g>`;
+  }).join('');
+  svg.innerHTML = `${streets}<circle class="you" cx="140" cy="160" r="5"/><text class="you-t" x="149" y="172">Σχολή</text>${pins}`;
+  const p = byId(S.mapPlace), e = evaluate(p, P.task, S.mapHour, P.dur, P.day);
+  document.getElementById('mapHourText').textContent = hhmm(S.mapHour);
+  document.getElementById('mapCard').innerHTML = e
+    ? `<button class="pick" data-act="open" data-id="${p.id}" data-h="${S.mapHour}"><div class="pick-head"><div><h2>${p.name}</h2><div class="when">${range(e)} · ${e.noise} dB · ${p.walk} λεπτά</div><div class="when" style="color:var(--accent);margin-top:4px">Δες λεπτομέρειες ›</div></div>${pctBlock(e.p, 'πιθανότητα')}</div></button>`
+    : `<div class="empty"><b>${p.name}</b><br>Δεν είναι ανοιχτό για ${P.dur === 1 ? '1 ώρα' : `${P.dur} ώρες`} από τις ${hhmm(S.mapHour)}. Δοκίμασε άλλη ώρα.</div>`;
+}
+function viewSession() {
+  const s = S.session;
+  const heights = [18, 34, 26, 44, 30, 52, 24, 38, 20, 46, 28, 16];
+  return `<div class="screen"><div class="session">
+    <div><div class="kicker">${TASKS[S.plan.task].label}</div><h1 style="margin-top:4px">${byId(s.place).name}</h1></div>
+    ${mascot('zen', 96)}
+    <div class="pulse" aria-hidden="true">${heights.map((h, i) => `<i style="height:${h}px;animation-delay:${i * .11}s"></i>`).join('')}</div>
+    <div><div class="timer" id="timer">${fmt(s.total)}</div><div class="lead" style="margin-top:6px">απομένουν · η πρόβλεψη ήταν ${pct(s.p)}%</div></div>
+    <p class="lead" style="max-width:30ch">Στο mockup δεν χρειάζεται να περιμένεις. Πάτα το κουμπί για να δεις τι γίνεται στο τέλος.</p>
+    <button class="cta" data-act="finish">Τέλος συνεδρίας</button>
+  </div></div>`;
+}
+function viewRate() {
+  const r = S.rating;
+  const opt = (act, v, cur, label) => `<button class="chip" id="${act}-${String(v).replace('.', '_')}" data-act="${act}" data-v="${v}" aria-pressed="${cur === v}">${label}</button>`;
+  return `<div class="screen">
+    <div class="say">${mascot(r.outcome === null ? 'ok' : r.outcome === 0 ? 'ugh' : r.outcome === 1 ? 'zen' : 'ok', 62)}<div style="min-width:0"><div class="kicker">${byId(S.session.place).name}</div><h1 style="margin-top:2px">Πώς πήγε;</h1><p class="lead" style="margin-top:4px">Με κάθε απάντηση ο Ψιτ προβλέπει καλύτερα. Κερδίζεις και 10 πόντους.</p></div></div>
+    <div class="group">
+      <div><div class="label">Πέτυχες τον στόχο σου;</div><div class="chips">${opt('out', 1, r.outcome, 'Ναι')}${opt('out', .5, r.outcome, 'Εν μέρει')}${opt('out', 0, r.outcome, 'Όχι')}</div></div>
+      <div><div class="label">Ο θόρυβος σε σχέση με την πρόβλεψη (${S.session.noise} dB);</div><div class="chips">${opt('noi', -1, r.noise, 'Πιο ήσυχα')}${opt('noi', 0, r.noise, 'Όπως τον περίμενα')}${opt('noi', 1, r.noise, 'Πιο δυνατά')}</div></div>
+    </div>
+    <button class="cta" data-act="submit" ${r.outcome === null ? 'disabled' : ''}>${r.outcome === null ? 'Διάλεξε αν πέτυχες τον στόχο σου' : 'Αποθήκευση'}</button>
+  </div>`;
+}
+function viewLearned() {
+  const l = S.learned;
+  return `<div class="screen">
+    <div class="say">${mascot(l.outcome === 0 ? 'ok' : 'zen', 62)}<div style="min-width:0"><div class="kicker">Ο Ψιτ έμαθε κάτι νέο</div><h1 style="margin-top:2px">${l.err > .05 ? 'Πήγε καλύτερα απ’ όσο περίμενα!' : l.err < -.05 ? 'Πήγε χειρότερα απ’ όσο περίμενα' : 'Η πρόβλεψη έπεσε μέσα!'}</h1></div></div>
+    <div class="reward">⭐ +10 πόντοι${l.badge ? ` · Νέο παράσημο: ${l.badge.emo} ${l.badge.name}` : ''}</div>
+    <div class="delta-box"><div class="kicker">Νέα πρόβλεψη για ${byId(l.place).name}, ${hhmm(l.start)}</div>
+      <div class="delta"><span>${pct(l.before)}%</span><span class="arrow">→</span><span class="t-${pTone(l.after)}">${pct(l.after)}%</span></div></div>
+    <div class="reasons">${l.notes.map(n => `<div class="reason"><span class="sign pos">✓</span><span>${n}</span></div>`).join('')}</div>
+    <button class="cta" data-act="results-new">Δες τις νέες προτάσεις</button>
+    <button class="ghost" data-act="tab-me">Δες το προφίλ σου</button>
+  </div>`;
+}
+function viewMe() {
+  const u = S.u, n = u.history.length;
+  const acc = Math.round(u.history.reduce((a, h) => a + 1 - Math.abs(h.outcome - h.p), 0) / n * 100);
+  const fit = u.hourFit.map((v, i) => ({ h:i + H0, v:1 / (1 + Math.exp(-v * 1.6)) }));
+  const best = [...fit].sort((a, b) => b.v - a.v)[0];
+  const places = PLACES.filter(p => visits(p.id)).sort((a, b) => u.aff[b.id] - u.aff[a.id]);
+  return `<div class="screen">
+    <div class="topline"><span class="brand">Το προφίλ μου</span><span class="sample">Δείγμα προφίλ</span></div>
+    <div class="level">${mascot('zen', 54)}<div><b>Επίπεδο ${Math.floor(n * 10 / 50) + 1}: ${['Αρχάριος', 'Κυνηγός Ησυχίας', 'Θρύλος της Σιωπής'][Math.min(2, Math.floor(n * 10 / 50))]}</b><div class="xp"><i style="width:${(n * 10 % 50) / 50 * 100}%"></i></div><small>${n * 10} πόντοι · ${50 - n * 10 % 50} ακόμη για το επόμενο επίπεδο</small></div></div>
+    <div><div class="section-title">Τα παράσημά σου</div><div class="badges">${badgeList().map(b => `<div class="badge ${b.got ? 'got' : 'locked'}"><span class="emo">${b.emo}</span><b>${b.name}</b>${b.got ? 'Το κέρδισες' : b.desc}</div>`).join('')}</div></div>
+    <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="stat"><b>${n}</b><span>συνεδρίες</span></div>
+      <div class="stat"><b>${acc}%</b><span>ακρίβεια προβλέψεων</span></div>
+    </div>
+    <div><div class="section-title">Πότε αποδίδεις</div><p class="lead" style="font-size:13px;margin-bottom:10px">Η καλύτερη ώρα σου μέχρι τώρα είναι γύρω στις ${hhmm(best.h)}.</p>
+      <div class="bars" style="height:84px">${fit.map(f => `<div class="bar on c-${f.v >= .62 ? 'quiet' : f.v >= .45 ? 'mid' : 'loud'}" title="${hhmm(f.h)}"><i style="height:${f.v * 100}%"></i></div>`).join('')}</div>
+      <div class="hours" aria-hidden="true">${fit.map(f => `<span>${(f.h - H0) % 3 === 0 ? f.h : ''}</span>`).join('')}</div></div>
+    <div><div class="section-title">Οι χώροι σου</div><div class="rows">${places.map(p => { const a = u.aff[p.id]; return `<div class="row"><div><b>${p.name}</b><span class="sub">${visits(p.id)} ${visits(p.id) === 1 ? 'συνεδρία' : 'συνεδρίες'}</span></div><span class="sub t-${a >= .15 ? 'quiet' : a <= -.15 ? 'loud' : 'mid'}" style="flex:none;font-weight:600">${a >= .15 ? 'Σου ταιριάζει' : a <= -.15 ? 'Δεν σου ταιριάζει' : 'Ουδέτερο'}</span></div>`; }).join('')}</div></div>
+    <div><div class="section-title">Πρόσφατες συνεδρίες</div><div class="rows">${u.history.slice(0, 5).map(h => `<div class="row"><div><b>${byId(h.place).name}</b><span class="sub">${TASKS[h.task].label} · ${h.when}</span></div><span class="sub" style="flex:none;text-align:right">Πρόβλεψη ${pct(h.p)}%<br><b style="color:var(--fg)">${h.outcome === 1 ? 'Το πέτυχες' : h.outcome === .5 ? 'Εν μέρει' : 'Δεν το πέτυχες'}</b></span></div>`).join('')}</div></div>
+    <button class="ghost" data-act="reset">Επαναφορά του δείγματος</button>
+  </div>`;
+}
+
+const ICONS = {
+  plan:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/>',
+  map:'<path d="M9 4 3 6.5v14L9 18l6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v14M15 6.5v14"/>',
+  me:'<circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/>',
+};
+function navHTML() {
+  const items = [['plan', 'Πρόταση'], ['map', 'Χάρτης'], ['me', 'Προφίλ']];
+  return `<nav class="nav" aria-label="Κύρια πλοήγηση">${items.map(([k, l]) => `<button data-act="tab-${k}" ${S.tab === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>${l}</button>`).join('')}</nav>`;
+}
+function render(keepScroll) {
+  const app = document.getElementById('app');
+  const oldScroll = app.querySelector('.screen')?.scrollTop || 0;
+  const focusId = document.activeElement?.id;
+  const V = { home:viewHome, results:viewResults, place:viewPlace, map:viewMap, session:viewSession, rate:viewRate, learned:viewLearned, me:viewMe };
+  const noNav = ['session', 'rate', 'learned'].includes(S.view);
+  app.innerHTML = V[S.view]() + (noNav ? '' : navHTML());
+  if (S.view === 'map') drawMap();
+  const sc = app.querySelector('.screen');
+  if (sc) sc.scrollTop = keepScroll ? oldScroll : 0;
+  if (keepScroll && focusId) document.getElementById(focusId)?.focus({ preventScroll:true });
+}
+const fmt = sec => `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+
+function submitRating() {
+  const s = S.session, r = S.rating, u = S.u, P = S.plan, p = byId(s.place);
+  const before = evaluate(p, P.task, s.start, P.dur, P.day).p;
+  const hadBadges = new Set(badgeList().filter(b => b.got).map(b => b.name));
+  const err = r.outcome - s.p;
+  u.aff[p.id] += .6 * err;
+  for (let h = s.start; h < s.start + P.dur; h++) u.hourFit[h - H0] += .15 * err;
+  u.offset[p.id] += r.noise * 3;
+  u.history.unshift({ place:p.id, task:P.task, when:`${dayName(P.day)}, ${hhmm(s.start)}`, p:s.p, outcome:r.outcome });
+  const after = evaluate(p, P.task, s.start, P.dur, P.day).p;
+  const notes = [];
+  notes.push(err > .05 ? `Πήγε καλύτερα από την πρόβλεψη, οπότε ο χώρος ανεβαίνει στις προτάσεις σου.` : err < -.05 ? `Πήγε χειρότερα από την πρόβλεψη, οπότε ο χώρος πέφτει στις προτάσεις σου.` : 'Το αποτέλεσμα ήταν κοντά στην πρόβλεψη, οπότε το μοντέλο άλλαξε ελάχιστα.');
+  if (Math.abs(err) > .05) notes.push(`Ενημερώθηκε και το πόσο καλά αποδίδεις γύρω στις ${hhmm(s.start)}.`);
+  if (r.noise) notes.push(`Διόρθωσα τον προβλεπόμενο θόρυβο εδώ κατά ${r.noise > 0 ? '+' : '−'}3 dB, και αυτό επηρεάζει τη νέα πρόβλεψη.`);
+  const badge = badgeList().find(b => b.got && !hadBadges.has(b.name));
+  const outcome = r.outcome;
+  S.learned = { place:p.id, start:s.start, before, after, notes, badge, outcome, err };
+  S.session = null; S.rating = { outcome:null, noise:0 };
+  S.view = 'learned'; render();
+  if (outcome > 0 || badge) confetti();
+}
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, v = b.dataset.v;
+  if (a === 'task') { S.plan.task = v; render(true); }
+  else if (a === 'dur') { S.plan.dur = +v; render(true); }
+  else if (a === 'day') { S.plan.day = +v; S.mapHour = Math.max(S.mapHour, earliest(+v)); render(true); }
+  else if (a === 'walk') { S.plan.walk = +v; render(true); }
+  else if (a === 'after') { S.plan.after = !S.plan.after; render(true); }
+  else if (a === 'surprise') {
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    S.plan.task = pick(Object.keys(TASKS)); S.plan.dur = pick([1, 2, 3]); S.plan.day = pick([0, 1]); S.plan.walk = pick([10, 20]);
+    S.mapHour = Math.max(S.mapHour, earliest(S.plan.day));
+    render(true);
+  }
+  else if (a === 'results' || a === 'results-new') { S.tab = 'plan'; S.view = 'results'; render(); }
+  else if (a === 'home' || a === 'tab-plan') { S.tab = 'plan'; S.view = 'home'; render(); }
+  else if (a === 'tab-map') { S.tab = 'map'; S.view = 'map'; render(); }
+  else if (a === 'tab-me') { S.tab = 'me'; S.view = 'me'; render(); }
+  else if (a === 'open') { S.place = b.dataset.id; S.start = +b.dataset.h; S.view = 'place'; render(); }
+  else if (a === 'start') { S.start = +b.dataset.h; render(true); }
+  else if (a === 'mapPin') { S.mapPlace = b.dataset.id; drawMap(); }
+  else if (a === 'begin') {
+    const e = evaluate(byId(S.place), S.plan.task, S.start, S.plan.dur, S.plan.day);
+    S.session = { place:S.place, start:S.start, p:e.p, noise:e.noise, total:S.plan.dur * 3600, began:Date.now() };
+    S.view = 'session'; render();
+  }
+  else if (a === 'finish') { S.view = 'rate'; render(); }
+  else if (a === 'out') { S.rating.outcome = +v; render(true); }
+  else if (a === 'noi') { S.rating.noise = +v; render(true); }
+  else if (a === 'submit') submitRating();
+  else if (a === 'reset') { S.u = seedProfile(); render(); }
+});
+document.addEventListener('keydown', ev => {
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('.pin')) {
+    ev.preventDefault(); S.mapPlace = ev.target.dataset.id; drawMap();
+  }
+});
+document.addEventListener('input', ev => {
+  if (ev.target.id === 'mapHour') { S.mapHour = +ev.target.value; drawMap(); }
+});
+setInterval(() => {
+  const t = document.getElementById('timer');
+  if (t && S.session) t.textContent = fmt(Math.max(0, S.session.total - Math.floor((Date.now() - S.session.began) / 1000)));
+}, 1000);
+render();
+</script>
+
+</body></html>
