@@ -1,30 +1,36 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NookFinder</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Comfortaa:wght@700&display=swap">
 <style>
-/* Layout: one phone-sized app. The hour-by-hour sound profile (bars in dB) is the recurring signature. */
+body { margin: 0; }
+[hidden] { display: none !important; }
+/* NookFinder V2. Layout: one phone-sized app. The hour-by-hour sound profile (bars in dB) is the recurring signature.
+   V2: blue palette instead of purple, flatter controls (reviewer feedback, see REPORT.md). */
 :root {
-  --bg: #e6e0ff; --surface: #ffffff; --sunk: #f1edff; --line: #d6cff5; --stroke: #1d1846;
-  --fg: #1d1846; --muted: #5a5480; --accent: #5b3df5; --on-accent: #ffffff; --accent-soft: #e0d9ff;
+  --bg: #dde8ff; --surface: #ffffff; --sunk: #edf3ff; --line: #c6d6f5; --stroke: #15264d;
+  --fg: #15264d; --muted: #4d5d80; --accent: #2b59e6; --on-accent: #ffffff; --accent-soft: #dae4ff;
   --quiet: #0b8a5a; --mid: #a86500; --loud: #d23a26;
-  --quiet-soft: #b9f5d8; --mid-soft: #ffe88a; --loud-soft: #ffc9bf;
-  --sunny: #ffd23f; --ink: #1d1846;
+  --quiet-soft: #c4f2dc; --mid-soft: #ffe98f; --loud-soft: #ffd0c7;
+  --sunny: #ffd23f; --ink: #15264d;
   --display: "Comfortaa", "Segoe UI", Roboto, Arial, sans-serif;
   --body: "Commissioner", "Segoe UI", Roboto, Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #15123a; --surface: #221d52; --sunk: #2c2666; --line: #453d85; --stroke: #b3a3ff;
-  --fg: #f5f2ff; --muted: #b7b0e0; --accent: #b3a3ff; --on-accent: #15123a; --accent-soft: #352d78;
+  --bg: #0e1830; --surface: #172648; --sunk: #203259; --line: #33497c; --stroke: #9db6ff;
+  --fg: #eef3ff; --muted: #c3cfea; --accent: #8fb0ff; --on-accent: #0e1830; --accent-soft: #263a6c;
   --quiet: #5fe3ab; --mid: #ffc94d; --loud: #ff8f7d;
   --quiet-soft: #124a39; --mid-soft: #4e3f0f; --loud-soft: #5a241c;
   color-scheme: dark;
 } }
 :root[data-theme="dark"] {
-  --bg: #15123a; --surface: #221d52; --sunk: #2c2666; --line: #453d85; --stroke: #b3a3ff;
-  --fg: #f5f2ff; --muted: #b7b0e0; --accent: #b3a3ff; --on-accent: #15123a; --accent-soft: #352d78;
+  --bg: #0e1830; --surface: #172648; --sunk: #203259; --line: #33497c; --stroke: #9db6ff;
+  --fg: #eef3ff; --muted: #c3cfea; --accent: #8fb0ff; --on-accent: #0e1830; --accent-soft: #263a6c;
   --quiet: #5fe3ab; --mid: #ffc94d; --loud: #ff8f7d;
   --quiet-soft: #124a39; --mid-soft: #4e3f0f; --loud-soft: #5a241c;
   color-scheme: dark;
@@ -160,10 +166,12 @@ h1 { font-weight: 700; font-size: 25px; line-height: 1.22; }
 .pct-cap { letter-spacing: 0; font-weight: 500; }
 .timer { font-size: 46px; }
 .delta { font-size: 36px; }
-.chip, .toggle, .pick, .cta, .ghost, .dock-pick, .delta-box, .bubble { border: 2px solid var(--stroke); box-shadow: 3px 3px 0 var(--stroke); }
-.chip, .cta, .ghost, .pick, .dock-pick { transition: transform .08s, box-shadow .08s; }
-.chip:active, .cta:active:not(:disabled), .ghost:active, .pick:active, .dock-pick:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--stroke); }
-.chip { border-radius: 14px; font-weight: 600; }
+/* V2: flatter. Only primary buttons and cards keep a small offset shadow; chips are flat. */
+.toggle, .pick, .cta, .ghost, .dock-pick, .delta-box, .bubble { border: 2px solid var(--stroke); box-shadow: 2px 2px 0 var(--stroke); }
+.chip { border: 1.5px solid var(--line); box-shadow: none; }
+.cta, .ghost, .pick, .dock-pick { transition: transform .08s, box-shadow .08s; }
+.cta:active:not(:disabled), .ghost:active, .pick:active, .dock-pick:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--stroke); }
+.chip { border-radius: 12px; font-weight: 600; }
 .chip[aria-pressed="true"] { background: var(--sunny); border-color: var(--stroke); color: var(--ink); }
 .toggle { border-radius: 14px; }
 .cta { background: var(--accent); border-radius: 16px; font-size: 16px; font-weight: 700; }
@@ -174,10 +182,41 @@ h1 { font-weight: 700; font-size: 25px; line-height: 1.22; }
 .dock.tone-quiet { background: var(--quiet-soft); }
 .dock.tone-mid { background: var(--mid-soft); }
 .dock.tone-loud { background: var(--loud-soft); }
-.dock-pick { background: var(--surface); border-radius: 18px; padding: 10px 12px; }
+.dock-pick { background: var(--surface); border-radius: 16px; padding: 8px 12px; }
 .dock-row { display: flex; align-items: center; gap: 10px; }
 .dock-row > .dock-text { flex: 1; min-width: 0; }
-.dock-row .pct-cap { display: none; }
+.dock .pct { font-size: 30px; }
+.dock .pct-cap { font-size: 10px; margin-top: 2px; }
+.dock h2 { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dock { gap: 8px; padding-block: 10px; }
+.dock .cta { padding: 10px; font-size: 15px; display: flex; justify-content: center; align-items: center; gap: 8px; }
+.why-line { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.why-line .ok::before { content: "✓ "; color: var(--quiet); font-weight: 700; }
+.why-line .no::before { content: "✗ "; color: var(--loud); font-weight: 700; }
+.more { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px dashed var(--stroke); font-weight: 600; font-size: 14px; background: var(--sunk); }
+.count { background: var(--accent); color: var(--on-accent); border-radius: 99px; padding: 1px 8px; font-size: 12px; margin-left: 6px; }
+.filters { display: flex; flex-direction: column; gap: 14px; padding: 12px; border-radius: 14px; background: var(--sunk); }
+.linkbtn { color: var(--accent); font-weight: 600; font-size: 13px; text-decoration: underline; }
+.seat { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; display: inline-block; }
+.seat.quiet { background: var(--quiet-soft); color: var(--quiet); }
+.seat.mid { background: var(--mid-soft); color: var(--mid); }
+.seat.loud { background: var(--loud-soft); color: var(--loud); }
+.amen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; font-size: 13px; }
+.amen span.no { color: var(--muted); text-decoration: line-through; }
+.amen span.ok::before { content: "✓ "; color: var(--quiet); font-weight: 700; }
+.amen span.no::before { content: "✗ "; font-weight: 700; }
+.before { background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 10px; font-size: 14px; }
+.before dt { font-size: 12px; font-weight: 700; color: var(--muted); }
+.before dd { margin: 2px 0 0; }
+.before dl { margin: 0; display: grid; gap: 8px; }
+.seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: var(--sunk); padding: 4px; border-radius: 12px; }
+.seg button { text-align: center; padding: 8px 4px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 0 var(--line); }
+.howto { font-size: 13px; color: var(--muted); background: var(--sunk); border-radius: 12px; padding: 10px 12px; }
+.prog { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 6px; }
+.prog i { display: block; height: 100%; background: var(--accent); }
+.map .pin-name { font-size: 10.5px; font-weight: 700; fill: var(--fg); text-anchor: middle; paint-order: stroke; stroke: var(--sunk); stroke-width: 3px; stroke-linejoin: round; }
+.map .pin.off { opacity: .35; }
 .joke { font-size: 13px; font-weight: 500; }
 .mascot { flex: none; display: block; }
 .m-zen { animation: bob 2.6s ease-in-out infinite; }
@@ -209,43 +248,89 @@ h1 { font-weight: 700; font-size: 25px; line-height: 1.22; }
 .confetti { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; z-index: 5; animation: fall 1.7s ease-in forwards; }
 @keyframes fall { to { transform: translateY(880px) rotate(540deg); opacity: .7; } }
 @media (prefers-reduced-motion: reduce) { .m-zen, .m-ugh { animation: none; } .chip, .cta, .ghost, .pick, .dock-pick { transition: none; } }
+
+/* V2 additions */
+.dock-pick > *, .dock-row, .dock-text { min-width: 0; }
+.pct-cap { white-space: normal; max-width: 9.5em; margin-left: auto; }
+.pick-head > .pct { flex-shrink: 0; }
+.vtag { margin-top: 16px; font-size: 12px; }
+.wbar { display: block; height: 4px; border-radius: 99px; background: var(--line); margin-top: 4px; overflow: hidden; max-width: 160px; }
+.wbar i { display: block; height: 100%; }
+.wbar.pos i { background: var(--quiet); } .wbar.neg i { background: var(--loud); }
+.timer-ctrl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.pulse.paused i { animation-play-state: paused; opacity: .4; }
+.legend .sq::before { border-radius: 2px; border: 1px solid var(--quiet); }
+.badge .badge-n { display: block; margin-top: 4px; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
+.badge.got .prog i { background: var(--quiet); }
+.row .seat { flex: none; }
+.dock .when { font-size: 12.5px; }
 </style>
+</head>
+<body>
 
 <div class="stage" lang="el">
   <aside class="note">
     <h2>NookFinder</h2>
     <p>Προβλέπει πόσο καλά θα δουλέψεις σε κάθε χώρο και ώρα, ανάλογα με το τι έχεις να κάνεις.</p>
     <ol>
-      <li>Άλλαξε τη δουλειά και τον χρόνο σου.</li>
-      <li>Άνοιξε μια πρόταση και πάτα σε άλλη ώρα.</li>
+      <li>Διάλεξε τι έχεις να κάνεις. Αν θες, άνοιξε «Περισσότερα φίλτρα».</li>
+      <li>Άνοιξε μια πρόταση και πάτα άλλη ώρα στο γράφημα.</li>
       <li>Ξεκίνα συνεδρία και βαθμολόγησέ τη.</li>
-      <li>Δες πώς αλλάζει η επόμενη πρόβλεψη.</li>
+      <li>Δες πώς αλλάζει η πρόβλεψη και η κατάταξη.</li>
     </ol>
+    <p class="vtag">Έκδοση 2 · Δείγμα δεδομένων</p>
   </aside>
   <main class="phone" id="app"></main>
 </div>
 
 <script>
 const H0 = 8;
+const NOW = 11; // In the mockup, "now" is always 11:00.
 const hhmm = h => String(h).padStart(2, '0') + ':00';
 const N = null;
 const PLACES = [
-  { id:'lib', name:'Βιβλιοθήκη Σχολής', type:'Βιβλιοθήκη', walk:4, wifi:.9, outlets:.5, talk:false, cost:'Δωρεάν', x:150, y:128,
+  { id:'lib', name:'Βιβλιοθήκη Σχολής', short:'Βιβλιοθήκη', type:'Βιβλιοθήκη', kind:'public', walk:4, wifi:.9, outlets:.5, talk:false,
+    free:true, food:false, transit:true, access:true, ac:true, pets:false, x:150, y:120,
+    price:'Δωρεάν', entry:'Φοιτητική ταυτότητα (πάσο). Αν δεν έχεις, τη ζητάς από τη Γραμματεία της σχολής σου.',
     noise:[36,38,40,42,44,46,47,47,45,43,41,38,N,N,N], crowd:[15,30,55,70,80,85,85,80,70,55,40,25,N,N,N] },
-  { id:'anag', name:'Δημοτικό Αναγνωστήριο', type:'Αναγνωστήριο', walk:14, wifi:.5, outlets:.4, talk:false, cost:'Δωρεάν', x:286, y:60,
+  { id:'anag', name:'Δημοτικό Αναγνωστήριο', short:'Αναγνωστήριο', type:'Αναγνωστήριο', kind:'public', walk:14, wifi:.5, outlets:.4, talk:false,
+    free:true, food:false, transit:true, access:false, ac:false, pets:false, x:286, y:52,
+    price:'Δωρεάν', entry:'Κάρτα μέλους της Δημοτικής Βιβλιοθήκης. Είναι δωρεάν και τη βγάζεις στο γκισέ με την ταυτότητά σου σε 5 λεπτά.',
     noise:[N,35,36,37,38,39,40,41,42,42,41,39,37,N,N], crowd:[N,10,20,30,35,40,45,55,65,70,60,40,20,N,N] },
-  { id:'cafe1', name:'Καφέ Χαμηλόφωνο', type:'Καφέ', walk:6, wifi:.8, outlets:.8, talk:true, cost:'Με κατανάλωση', x:86, y:188,
+  { id:'cafe1', name:'Καφέ Χαμηλόφωνο', short:'Χαμηλόφωνο', type:'Καφέ', kind:'private', walk:6, wifi:.8, outlets:.8, talk:true,
+    free:false, food:true, transit:true, access:true, ac:true, pets:true, x:70, y:192,
+    price:'Καφές 2,5–4 €', entry:'Καμία. Ζητούν μία κατανάλωση ανά 2 ώρες.',
     noise:[44,46,48,52,56,58,55,52,54,58,62,65,66,64,60], crowd:[15,25,35,50,65,70,55,45,55,70,85,90,90,80,60] },
-  { id:'cafe2', name:'Καφέ Νότα', type:'Καφέ', walk:3, wifi:.9, outlets:.4, talk:true, cost:'Με κατανάλωση', x:218, y:176,
+  { id:'cafe2', name:'Καφέ Νότα', short:'Νότα', type:'Καφέ', kind:'private', walk:3, wifi:.9, outlets:.4, talk:true,
+    free:false, food:true, transit:true, access:false, ac:true, pets:true, x:218, y:182,
+    price:'Καφές 2–3,5 €', entry:'Καμία. Τα laptop δεν επιτρέπονται 13:00–15:00, την ώρα του φαγητού.',
     noise:[50,54,60,64,68,70,68,64,62,64,68,72,74,74,72], crowd:[20,35,55,70,80,85,75,65,60,70,85,95,95,90,80] },
-  { id:'atrium', name:'Αίθριο Σχολής', type:'Κοινόχρηστος χώρος', walk:2, wifi:.7, outlets:.3, talk:true, cost:'Δωρεάν', x:178, y:76,
+  { id:'atrium', name:'Αίθριο Σχολής', short:'Αίθριο', type:'Κοινόχρηστος χώρος', kind:'public', walk:2, wifi:.7, outlets:.3, talk:true,
+    free:true, food:false, transit:true, access:true, ac:false, pets:false, x:190, y:66,
+    price:'Δωρεάν', entry:'Καμία, είναι ανοιχτό για όλους.',
     noise:[48,58,68,70,72,74,72,66,60,56,52,48,N,N,N], crowd:[20,50,75,80,85,90,80,60,45,35,25,15,N,N,N] },
-  { id:'cowork', name:'Το Κοινό Τραπέζι', type:'Χώρος συνεργασίας', walk:18, wifi:1, outlets:1, talk:true, cost:'6 € την ημέρα', x:300, y:206,
+  { id:'cowork', name:'Το Κοινό Τραπέζι', short:'Κοινό Τραπέζι', type:'Χώρος συνεργασίας', kind:'private', walk:18, wifi:1, outlets:1, talk:true,
+    free:false, food:false, transit:false, access:true, ac:true, pets:true, x:298, y:196,
+    price:'6 € η ημέρα · 40 € ο μήνας', entry:'Κλείνεις θέση online και πληρώνεις στην είσοδο.',
     noise:[N,44,46,48,50,50,50,50,50,52,52,50,46,N,N], crowd:[N,20,35,50,60,65,60,55,55,60,55,40,25,N,N] },
-  { id:'room', name:'Φοιτητική Λέσχη, 2ος όροφος', type:'Χώρος μελέτης', walk:8, wifi:.6, outlets:.6, talk:true, cost:'Δωρεάν', x:62, y:82,
+  { id:'room', name:'Φοιτητική Λέσχη, 2ος όροφος', short:'Λέσχη', type:'Χώρος μελέτης', kind:'public', walk:8, wifi:.6, outlets:.6, talk:true,
+    free:true, food:true, transit:true, access:true, ac:true, pets:false, x:56, y:84,
+    price:'Δωρεάν', entry:'Φοιτητική ταυτότητα (πάσο).',
     noise:[N,42,46,50,54,58,58,54,50,48,46,44,N,N,N], crowd:[N,15,30,45,60,70,70,55,45,40,30,20,N,N,N] },
 ];
 const byId = id => PLACES.find(p => p.id === id);
+const AMENITIES = [
+  ['outlets', '🔌 Πρίζες', p => p.outlets >= .6],
+  ['wifi', '📶 Γρήγορο WiFi', p => p.wifi >= .8],
+  ['free', '🆓 Δωρεάν είσοδος', p => p.free],
+  ['call', '🗣️ Επιτρέπεται ομιλία', p => p.talk],
+  ['food', '🥪 Φαγητό', p => p.food],
+  ['transit', '🚌 Κοντά σε ΜΜΜ', p => p.transit],
+  ['access', '♿ Πρόσβαση ΑμεΑ', p => p.access],
+  ['ac', '❄️ Κλιματισμός', p => p.ac],
+  ['pets', '🐾 Κατοικίδια', p => p.pets],
+];
+const KINDS = { all:'Όλοι', public:'Δημόσιοι χώροι', private:'Καφέ και ιδιωτικοί' };
 const TASKS = {
   read:   { label:'Διάβασμα', emo:'📚', ideal:41, wifi:.2, outlets:.4, talk:false },
   write:  { label:'Εργασία σε laptop', emo:'💻', ideal:48, wifi:.6, outlets:1, talk:false },
@@ -268,12 +353,23 @@ const seedProfile = () => ({
   ],
 });
 
+/* V2: ratings are kept in this browser, so they survive a refresh. */
+const STORE = 'nookfinder-v2-profile';
+function loadProfile() {
+  try {
+    const u = JSON.parse(localStorage.getItem(STORE));
+    if (u && u.aff && u.offset && Array.isArray(u.hourFit) && Array.isArray(u.history)) return u;
+  } catch (e) {}
+  return seedProfile();
+}
+function saveProfile() { try { localStorage.setItem(STORE, JSON.stringify(S.u)); } catch (e) {} }
+
 const S = {
   tab:'plan', view:'home',
-  plan:{ task:'read', dur:3, day:0, after:false, walk:20 },
-  place:null, start:null, mapHour:11, mapPlace:'lib',
+  plan:{ task:'read', dur:3, when:'today', day:0, after:false, walk:20, kind:'all', need:[] },
+  moreOpen:false, meTab:'habits', place:null, start:null, mapHour:11, mapPlace:'lib', different:false,
   session:null, rating:{ outcome:null, noise:0 }, learned:null,
-  u:seedProfile(),
+  u:loadProfile(),
 };
 
 /* Predictive model: a logistic score built from forecast conditions and the learned profile. */
@@ -305,23 +401,31 @@ function evaluate(p, taskId, start, dur, day) {
   const prob = 1 / (1 + Math.exp(-z));
   return { place:p, task:taskId, start, dur, day, noise:Math.round(n), crowd:Math.round(c), parts, p:Math.min(.97, Math.max(.04, prob)) };
 }
-const earliest = day => day === 0 ? 11 : H0;
-function bestForPlace(p, plan, from = earliest(plan.day)) {
+const earliest = day => day === 0 ? NOW : H0;
+const openHours = p => {
+  const idx = p.noise.map((v, i) => v === null ? -1 : i).filter(i => i >= 0);
+  return { open: idx[0] + H0, close: idx[idx.length - 1] + 1 + H0 };
+};
+function bestForPlace(p, plan) {
+  if (plan.when === 'now') return evaluate(p, plan.task, NOW, plan.dur, 0);
   let best = null;
-  for (let h = from; h + plan.dur <= 23; h++) {
+  for (let h = earliest(plan.day); h + plan.dur <= 23; h++) {
     const e = evaluate(p, plan.task, h, plan.dur, plan.day);
     if (e && (!best || e.p > best.p)) best = e;
   }
   return best;
 }
+const hasNeed = (p, key) => AMENITIES.find(a => a[0] === key)[2](p);
+const matches = (p, plan = S.plan) => p.walk <= plan.walk && (plan.kind === 'all' || p.kind === plan.kind) && plan.need.every(k => hasNeed(p, k));
 function recommend(plan = S.plan) {
-  return PLACES.filter(p => p.walk <= plan.walk).map(p => bestForPlace(p, plan)).filter(Boolean).sort((a, b) => b.p - a.p);
+  return PLACES.filter(p => matches(p, plan)).map(p => bestForPlace(p, plan)).filter(Boolean).sort((a, b) => b.p - a.p);
 }
 function nextStep(top) {
   const end = top.start + top.dur;
   const o = PLACES.map(p => evaluate(p, 'online', end, 1, top.day)).filter(Boolean).sort((a, b) => b.p - a.p);
   return o[0] || null;
 }
+const filterCount = () => (S.plan.kind === 'all' ? 0 : 1) + S.plan.need.length;
 
 /* Formatting */
 const pct = p => Math.round(p * 100);
@@ -329,7 +433,20 @@ const pTone = p => p >= .7 ? 'quiet' : p >= .45 ? 'mid' : 'loud';
 const nTone = n => n <= 48 ? 'quiet' : n <= 60 ? 'mid' : 'loud';
 const range = e => `${hhmm(e.start)}–${hhmm(e.start + e.dur)}`;
 const dayName = d => d === 0 ? 'Σήμερα' : 'Αύριο';
+const hrs = n => n === 1 ? '1 ώρα' : `${n} ώρες`;
+const waitNote = e => e.day === 0 && e.start > NOW ? ` · ξεκινάς σε ${hrs(e.start - NOW)}` : (e.day === 0 ? ' · τώρα' : '');
 const visits = id => S.u.history.filter(h => h.place === id).length;
+function seat(crowd) {
+  if (crowd <= 50) return ['quiet', 'Αρκετές ελεύθερες θέσεις'];
+  if (crowd <= 80) return ['mid', 'Λίγες ελεύθερες θέσεις'];
+  return ['loud', 'Σχεδόν γεμάτο'];
+}
+const seatTag = c => { const [t, l] = seat(c); return `<span class="seat ${t}">${l}</span>`; };
+/* V2: the % comes with a range. Fewer past sessions at a place means a wider range. */
+function band(e) {
+  const w = Math.round(4 + 14 / (1 + visits(e.place.id)));
+  return [Math.max(3, pct(e.p) - w), Math.min(99, pct(e.p) + w)];
+}
 function confidence(id) {
   const v = visits(id);
   if (v >= 3) return `Υψηλή βεβαιότητα: έχεις κάνει ${v} συνεδρίες εδώ.`;
@@ -338,16 +455,18 @@ function confidence(id) {
 }
 function reasons(e) {
   const t = TASKS[e.task], x = e.parts, out = [];
-  out.push({ v:x.noise, t: x.noise >= 0 ? `Περίπου ${e.noise} dB: ταιριάζει σε ${t.label.toLowerCase()}.` : `Περίπου ${e.noise} dB: πιο δυνατά απ' όσο σε βολεύει για ${t.label.toLowerCase()}.` });
-  out.push({ v:x.crowd, t: x.crowd >= 0 ? `Αναμένεται κόσμος περίπου στο ${e.crowd}%, οπότε θα βρεις θέση εύκολα.` : `Αναμένεται κόσμος περίπου στο ${e.crowd}%, οπότε ίσως δυσκολευτείς να βρεις θέση.` });
-  out.push({ v:x.hour, t: x.hour >= 0 ? 'Αυτές τις ώρες συνήθως αποδίδεις καλά.' : 'Αυτές τις ώρες συνήθως αποδίδεις λιγότερο.' });
-  out.push({ v:x.aff, t: x.aff >= 0 ? 'Οι προηγούμενες συνεδρίες σου εδώ πήγαν καλά.' : 'Οι προηγούμενες συνεδρίες σου εδώ δεν πήγαν καλά.' });
-  out.push({ v:x.wifi, t: x.wifi >= 0 ? 'Το WiFi είναι αρκετά καλό για αυτή τη δουλειά.' : 'Το WiFi δεν είναι πολύ σταθερό.' });
-  out.push({ v:x.outlets, t: x.outlets >= 0 ? 'Έχει αρκετές πρίζες.' : 'Έχει λίγες πρίζες.' });
-  out.push({ v:x.walk, t: x.walk >= 0 ? `Είναι κοντά, ${e.place.walk} λεπτά με τα πόδια.` : `Είναι ${e.place.walk} λεπτά με τα πόδια.` });
-  if (x.talk) out.push({ v:x.talk, t:'Εδώ δεν επιτρέπεται να μιλάς, άρα δεν κάνει για αυτή τη δουλειά.' });
+  out.push({ v:x.noise, s: x.noise >= 0 ? 'κατάλληλος θόρυβος' : 'πολύς θόρυβος', t: x.noise >= 0 ? `Περίπου ${e.noise} dB: ταιριάζει σε ${t.label.toLowerCase()}.` : `Περίπου ${e.noise} dB: πιο δυνατά απ' όσο σε βολεύει για ${t.label.toLowerCase()}.` });
+  out.push({ v:x.crowd, s: x.crowd >= 0 ? 'ελεύθερες θέσεις' : 'πολύς κόσμος', t: x.crowd >= 0 ? `Αναμένεται κόσμος περίπου στο ${e.crowd}%, οπότε θα βρεις θέση εύκολα.` : `Αναμένεται κόσμος περίπου στο ${e.crowd}%, οπότε ίσως δυσκολευτείς να βρεις θέση.` });
+  out.push({ v:x.hour, s: x.hour >= 0 ? 'καλή ώρα για σένα' : 'όχι η καλύτερη ώρα σου', t: x.hour >= 0 ? 'Αυτές τις ώρες συνήθως αποδίδεις καλά.' : 'Αυτές τις ώρες συνήθως αποδίδεις λιγότερο.' });
+  out.push({ v:x.aff, s: x.aff >= 0 ? 'σου πήγε καλά εδώ' : 'δεν σου πήγε καλά εδώ', t: x.aff >= 0 ? 'Οι προηγούμενες συνεδρίες σου εδώ πήγαν καλά.' : 'Οι προηγούμενες συνεδρίες σου εδώ δεν πήγαν καλά.' });
+  out.push({ v:x.wifi, s: x.wifi >= 0 ? 'καλό WiFi' : 'αδύναμο WiFi', t: x.wifi >= 0 ? 'Το WiFi είναι αρκετά καλό για αυτή τη δουλειά.' : 'Το WiFi δεν είναι πολύ σταθερό.' });
+  out.push({ v:x.outlets, s: x.outlets >= 0 ? 'αρκετές πρίζες' : 'λίγες πρίζες', t: x.outlets >= 0 ? 'Έχει αρκετές πρίζες.' : 'Έχει λίγες πρίζες.' });
+  out.push({ v:x.walk, s: x.walk >= 0 ? 'κοντά' : 'μακριά', t: x.walk >= 0 ? `Είναι κοντά, ${e.place.walk} λεπτά με τα πόδια.` : `Είναι ${e.place.walk} λεπτά με τα πόδια.` });
+  if (x.talk) out.push({ v:x.talk, s:'δεν επιτρέπεται ομιλία', t:'Εδώ δεν επιτρέπεται να μιλάς, άρα δεν κάνει για αυτή τη δουλειά.' });
   return out.filter(r => Math.abs(r.v) > .08).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
 }
+const whyLine = e => `<div class="why-line">${reasons(e).slice(0, 2).map(r => `<span class="${r.v >= 0 ? 'ok' : 'no'}">${r.s}</span>`).join('')}</div>`;
+
 /* Playful helpers: the mascot Ψιτ, noise comparisons, points and badges */
 const moodOf = p => p >= .7 ? 'zen' : p >= .45 ? 'ok' : 'ugh';
 function mascot(mood, size = 56) {
@@ -368,23 +487,28 @@ function noiseJoke(n) {
   if (n <= 68) return 'σαν καφετιέρα στο φουλ';
   return 'σαν ηλεκτρική σκούπα στο αυτί σου';
 }
-const verdict = p => p >= .7 ? 'Αυτή είναι η γωνιά σου!' : p >= .45 ? 'Παλεύεται. Πάρε και ακουστικά.' : 'Ούτε να το σκέφτεσαι!';
+function verdict(e) {
+  if (e.p >= .7) return e.crowd > 75 ? 'Καλή γωνιά, αλλά πήγαινε νωρίς για θέση.' : 'Αυτή είναι η γωνιά σου!';
+  return e.p >= .45 ? 'Παλεύεται. Πάρε και ακουστικά.' : 'Ούτε να το σκέφτεσαι!';
+}
 const HEADLINES = {
   read:'Πού θα στρωθείς για διάβασμα;',
   write:'Πού θα βγάλεις την εργασία;',
   online:'Πού θα μπεις στο μάθημα χωρίς φασαρία;',
   group:'Πού θα μαζευτεί η παρέα για διάβασμα;',
 };
+/* V2: every badge shows how to earn it and how far along you are. */
 function badgeList() {
   const h = S.u.history, used = new Set(h.map(x => x.place));
+  const early = h.filter(x => { const m = x.when.match(/(\d\d):00/); return m && +m[1] < 11; }).length;
   return [
-    { emo:'🌅', name:'Πρωινός τύπος', desc:'Συνεδρία πριν τις 11:00', got:h.some(x => { const m = x.when.match(/(\d\d):00/); return m && +m[1] < 11; }) },
-    { emo:'🗺️', name:'Εξερευνητής', desc:'5 διαφορετικοί χώροι', got:used.size >= 5 },
-    { emo:'🥷', name:'Νίντζα της σιωπής', desc:'3 συνεδρίες στη Βιβλιοθήκη', got:h.filter(x => x.place === 'lib').length >= 3 },
-    { emo:'🏃', name:'Μαραθώνιος', desc:'9 συνεδρίες', got:h.length >= 9 },
-    { emo:'🎯', name:'Στο κέντρο', desc:'12 συνεδρίες', got:h.length >= 12 },
-    { emo:'🧭', name:'Παντού', desc:'Και οι 7 χώροι', got:used.size >= 7 },
-  ];
+    { emo:'🌅', name:'Πρωινός τύπος', desc:'Μία συνεδρία που ξεκινά πριν τις 11:00', cur:early, goal:1 },
+    { emo:'🗺️', name:'Εξερευνητής', desc:'Συνεδρίες σε 5 διαφορετικούς χώρους', cur:used.size, goal:5 },
+    { emo:'🥷', name:'Νίντζα της σιωπής', desc:'3 συνεδρίες στη Βιβλιοθήκη Σχολής', cur:h.filter(x => x.place === 'lib').length, goal:3 },
+    { emo:'🏃', name:'Μαραθώνιος', desc:'9 συνεδρίες συνολικά', cur:h.length, goal:9 },
+    { emo:'🎯', name:'Στο κέντρο', desc:'12 συνεδρίες συνολικά', cur:h.length, goal:12 },
+    { emo:'🧭', name:'Παντού', desc:'Συνεδρίες και στους 7 χώρους', cur:used.size, goal:7 },
+  ].map(b => ({ ...b, got:b.cur >= b.goal, cur:Math.min(b.cur, b.goal) }));
 }
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -400,81 +524,104 @@ function confetti() {
     setTimeout(() => c.remove(), 2400);
   }
 }
-const pctBlock = (p, cap = 'πιθανότητα να πετύχεις τον στόχο') =>
-  `<div class="pct t-${pTone(p)}">${pct(p)}<small>%</small><span class="pct-cap">${cap}</span></div>`;
+const pctBlock = (p, cap = 'πιθανότητα να πετύχεις τον στόχο', extra = '') =>
+  `<div class="pct t-${pTone(p)}">${pct(p)}<small>%</small><span class="pct-cap">${cap}${extra}</span></div>`;
 
 function barsHTML(p, day, sel, small) {
-  const hrs = p.noise.map((_, i) => i + H0);
+  const hours = p.noise.map((_, i) => i + H0);
+  const { close } = openHours(p);
   const heightOf = n => Math.max(4, (n - 30) / 50 * 100);
   const grid = small ? '' : [40, 60].map(d => `<div class="grid" style="bottom:${(d - 30) / 50 * 100}%">${d} dB</div>`).join('');
-  const bars = hrs.map(h => {
+  const bars = hours.map(h => {
     const f = forecast(p, h, day);
     const on = sel && h >= sel.start && h < sel.start + sel.dur;
     const cls = f ? `c-${nTone(f.noise)}${on ? ' on' : ''}` : 'closed';
     const hgt = f ? heightOf(f.noise) : 3;
     if (small) return `<div class="bar ${cls}"><i style="height:${hgt}%"></i></div>`;
-    const canStart = sel && evaluate(p, sel.task, h, sel.dur, day) && (day > 0 || h >= 11);
-    const lab = f ? `${hhmm(h)}, περίπου ${f.noise} dB` : `${hhmm(h)}, κλειστά`;
-    return `<button class="bar ${cls}" data-act="start" data-h="${h}" aria-label="${lab}" ${canStart ? '' : 'disabled'}><i style="height:${hgt}%"></i></button>`;
+    const past = day === 0 && h < NOW;
+    const canStart = sel && !past && evaluate(p, sel.task, h, sel.dur, day);
+    const why = !f ? 'κλειστά' : past ? 'η ώρα έχει περάσει' : !canStart ? `κλείνει ${hhmm(close)}, δεν φτάνει για ${hrs(sel.dur)}` : `πάτα για έναρξη στις ${hhmm(h)}`;
+    const lab = f ? `${hhmm(h)}, περίπου ${f.noise} dB, ${why}` : `${hhmm(h)}, ${why}`;
+    return `<button class="bar ${cls}" data-act="start" data-h="${h}" aria-label="${lab}" title="${lab}" ${canStart ? '' : 'disabled'}><i style="height:${hgt}%"></i></button>`;
   }).join('');
-  const hours = small ? '' : `<div class="hours" aria-hidden="true">${hrs.map(h => `<span>${(h - H0) % 3 === 0 ? h : ''}</span>`).join('')}</div>`;
-  return `<div class="bars${small ? ' small' : ''}">${grid}${bars}</div>${hours}`;
+  const labels = small ? '' : `<div class="hours" aria-hidden="true">${hours.map(h => `<span>${(h - H0) % 3 === 0 ? h : ''}</span>`).join('')}</div>`;
+  return `<div class="bars${small ? ' small' : ''}">${grid}${bars}</div>${labels}`;
 }
 
 /* Screens */
 const chip = (act, val, cur, label) => `<button class="chip" id="${act}-${val}" data-act="${act}" data-v="${val}" aria-pressed="${String(val) === String(cur)}">${label}</button>`;
+const multiChip = (key, label) => `<button class="chip" id="need-${key}" data-act="need" data-v="${key}" aria-pressed="${S.plan.need.includes(key)}">${label}</button>`;
+const ARROW = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 function viewHome() {
   const P = S.plan, recs = recommend(), top = recs[0];
   const nx = top && P.after ? nextStep(top) : null;
+  const fc = filterCount();
   return `<div class="screen">
     <div class="topline"><span class="brand">NookFinder</span><span class="sample">Δείγμα δεδομένων</span></div>
-    <div class="say">${mascot('zen', 62)}<div style="min-width:0"><h1>${HEADLINES[P.task]}</h1><p class="lead" style="margin-top:4px">Είμαι ο Ψιτ. Πες μου τι έχεις να κάνεις και θα προβλέψω πού θα σου βγει.</p></div></div>
-    <button class="chip surprise" id="surprise" data-act="surprise">🎲 Αιφνιδίασέ με</button>
+    <div class="say">${mascot('zen', 56)}<div style="min-width:0"><h1>${HEADLINES[P.task]}</h1><p class="lead" style="margin-top:4px">Είμαι ο Ψιτ. Πες μου τι έχεις να κάνεις και θα προβλέψω πού θα σου βγει.</p></div></div>
     <div class="group">
       <div><div class="label">Τι έχεις να κάνεις;</div><div class="chips">${Object.entries(TASKS).map(([k, t]) => chip('task', k, P.task, `${t.emo} ${t.label}`)).join('')}</div></div>
-      <div><div class="label">Πόσο χρόνο χρειάζεσαι;</div><div class="chips">${[1, 2, 3, 4].map(d => chip('dur', d, P.dur, d === 1 ? '1 ώρα' : `${d} ώρες`)).join('')}</div></div>
-      <div><div class="label">Πότε;</div><div class="chips">${chip('day', 0, P.day, 'Σήμερα, από τις 11:00')}${chip('day', 1, P.day, 'Αύριο')}</div></div>
+      <div><div class="label">Πόσο χρόνο χρειάζεσαι;</div><div class="chips">${[1, 2, 3, 4].map(d => chip('dur', d, P.dur, hrs(d))).join('')}</div></div>
+      <div><div class="label">Πότε;</div><div class="chips">${chip('when', 'now', P.when, `Τώρα (${hhmm(NOW)})`)}${chip('when', 'today', P.when, 'Σήμερα, όποια ώρα')}${chip('when', 'tomorrow', P.when, 'Αύριο')}</div></div>
       <div><div class="label">Πόσο θα περπατούσες το πολύ;</div><div class="chips">${[5, 10, 20].map(w => chip('walk', w, P.walk, `${w} λεπτά`)).join('')}</div></div>
+      <button class="more" id="more" data-act="more" aria-expanded="${S.moreOpen}"><span>Περισσότερα φίλτρα${fc ? `<span class="count">${fc}</span>` : ''}</span><span aria-hidden="true">${S.moreOpen ? '▴' : '▾'}</span></button>
+      ${S.moreOpen ? `<div class="filters">
+        <div><div class="label">Τι είδους χώρο θέλεις;</div><div class="chips">${Object.entries(KINDS).map(([k, l]) => chip('kind', k, P.kind, l)).join('')}</div></div>
+        <div><div class="label">Τι χρειάζεσαι εκεί; <span class="lead" style="font-weight:500">(διάλεξε όσα θες)</span></div><div class="chips">${AMENITIES.map(([k, l]) => multiChip(k, l)).join('')}</div></div>
+        ${fc ? `<button class="linkbtn" data-act="clear" style="align-self:flex-start">Καθάρισε τα φίλτρα</button>` : ''}
+      </div>` : ''}
       <button class="toggle" id="after" data-act="after" aria-pressed="${P.after}"><span>Μετά έχω και online μάθημα (1 ώρα)</span><span class="switch"></span></button>
+      ${recs.length > 1 ? `<button class="chip surprise" id="different" data-act="different">🎲 Πρότεινέ μου κάτι διαφορετικό</button>` : ''}
     </div>
   </div>
   <section class="dock ${top ? `tone-${pTone(top.p)}` : ''}" aria-live="polite">
-    ${top ? `<button class="dock-pick" data-act="open" data-id="${top.place.id}" data-h="${top.start}">
-      <div class="dock-row">${mascot(moodOf(top.p), 50)}<div class="dock-text pick-head" style="display:block"><div class="kicker">Η καλύτερη γωνιά σου</div><h2>${top.place.name}</h2><div class="when">${dayName(P.day)}, ${range(top)}</div></div>${pctBlock(top.p)}</div>
-      <div class="joke">${top.noise} dB: ${noiseJoke(top.noise)}</div>
+    ${top ? `<button class="dock-pick" data-act="open" data-id="${top.place.id}" data-h="${top.start}" aria-label="Πρώτη πρόταση: ${top.place.name}, ${pct(top.p)}%. Άνοιξε λεπτομέρειες.">
+      <div class="dock-row">${mascot(moodOf(top.p), 40)}<div class="dock-text"><div class="kicker">Πρώτη πρόταση · λεπτομέρειες ›</div><h2>${top.place.name}</h2><div class="when">${dayName(top.day)}, ${range(top)}${waitNote(top)}</div></div>${pctBlock(top.p, 'πιθανότητα<br>επιτυχίας')}</div>
+      ${whyLine(top)}
       ${nx ? `<div class="next"><b>Μετά, ${range(nx)}:</b> online μάθημα ${nx.place.id === top.place.id ? 'στον ίδιο χώρο' : `εδώ: ${nx.place.name}`} (${pct(nx.p)}%)</div>` : ''}
     </button>
-    <button class="cta" data-act="results">Δες και τις ${recs.length} επιλογές</button>`
-    : `<div class="empty">Δεν βρήκα χώρο ανοιχτό για ${P.dur === 1 ? '1 ώρα' : `${P.dur} ώρες`} σε αυτή την απόσταση. Δοκίμασε περισσότερα λεπτά ή λιγότερο χρόνο.</div>`}
+    <button class="cta" data-act="results"><span>Δες όλες τις επιλογές (${recs.length})</span>${ARROW}</button>`
+    : `<div class="empty">Δεν βρήκα χώρο ${P.when === 'now' ? 'ανοιχτό τώρα' : 'ανοιχτό'} για ${hrs(P.dur)} με αυτές τις επιλογές. ${fc ? 'Δοκίμασε λιγότερα φίλτρα.' : 'Δοκίμασε περισσότερα λεπτά ή λιγότερο χρόνο.'}${fc ? ` <button class="linkbtn" data-act="clear">Καθάρισε τα φίλτρα</button>` : ''}</div>`}
   </section>`;
 }
 function viewResults() {
-  const recs = recommend();
+  const recs = recommend(), fc = filterCount();
+  const fl = [S.plan.kind !== 'all' ? KINDS[S.plan.kind] : '', ...S.plan.need.map(k => AMENITIES.find(a => a[0] === k)[1].replace(/^\S+\s/, ''))].filter(Boolean);
   return `<div class="screen">
     <button class="back" data-act="home">‹ Άλλαξε τι θέλεις να κάνεις</button>
-    <div class="say">${mascot(moodOf(recs[0]?.p ?? 0), 62)}<div style="min-width:0"><h1>Η κατάταξη των γωνιών</h1><p class="lead" style="margin-top:4px">${TASKS[S.plan.task].label}, ${S.plan.dur === 1 ? '1 ώρα' : `${S.plan.dur} ώρες`}, ${dayName(S.plan.day).toLowerCase()}. Για κάθε χώρο βλέπεις την καλύτερη ώρα.</p></div></div>
-    <div class="rows">${recs.map((e, i) => `<button class="row ranked" data-act="open" data-id="${e.place.id}" data-h="${e.start}">
-      <span class="rank ${i === 0 ? 'r1' : ''}">${i + 1}</span><div><b>${e.place.name}</b><span class="sub">${range(e)} · ${e.noise} dB · ${e.place.walk} λεπτά</span><span class="sub">${e.place.cost}</span></div>
-      <span class="val t-${pTone(e.p)}">${pct(e.p)}%</span></button>`).join('')}</div>
+    <div class="say">${mascot(moodOf(recs[0]?.p ?? 0), 56)}<div style="min-width:0"><h1>Η κατάταξη των γωνιών</h1><p class="lead" style="margin-top:4px">${TASKS[S.plan.task].label}, ${hrs(S.plan.dur)}, ${S.plan.when === 'now' ? 'τώρα' : dayName(S.plan.day).toLowerCase()}.${fc ? ` Φίλτρα: ${fl.join(', ')}.` : ''}</p></div></div>
+    <p class="howto">Το ποσοστό είναι η πιθανότητα να πετύχεις τον στόχο σου εκεί. Βγαίνει από τον θόρυβο, τον κόσμο, τις παροχές, την απόσταση και το πώς σου πήγαν οι προηγούμενες συνεδρίες σου.</p>
+    <div class="rows">${recs.length ? recs.map((e, i) => `<button class="row ranked" data-act="open" data-id="${e.place.id}" data-h="${e.start}">
+      <span class="rank ${i === 0 ? 'r1' : ''}">${i + 1}</span><div><b>${e.place.name}</b><span class="sub">${range(e)} · ${e.noise} dB · ${e.place.walk} λεπτά · ${e.place.price}</span>
+      <span style="display:block;margin:4px 0">${seatTag(e.crowd)}</span>${whyLine(e)}</div>
+      <span class="val t-${pTone(e.p)}">${pct(e.p)}%</span></button>`).join('')
+      : `<div class="empty">Κανένας χώρος δεν ταιριάζει. <button class="linkbtn" data-act="clear">Καθάρισε τα φίλτρα</button></div>`}</div>
   </div>`;
 }
 function viewPlace() {
   const p = byId(S.place), P = S.plan;
   const e = evaluate(p, P.task, S.start, P.dur, P.day);
-  const r = reasons(e);
+  const r = reasons(e), [lo, hi] = band(e), { open, close } = openHours(p);
+  const maxW = Math.max(...r.map(x => Math.abs(x.v)), .01);
   return `<div class="screen">
-    <button class="back" data-act="${S.tab === 'map' ? 'tab-map' : 'results'}">‹ Πίσω</button>
-    <div class="pick-head"><div><h1 style="font-size:27px">${p.name}</h1><div class="when" style="margin-top:4px">${p.type} · ${dayName(P.day)}, ${range(e)}</div></div>${pctBlock(e.p)}</div>
-    <div class="say">${mascot(moodOf(e.p), 54)}<div class="bubble"><b>${verdict(e.p)}</b> ${e.noise} dB: ${noiseJoke(e.noise)}.</div></div>
-    <div><div class="section-title">Πρόβλεψη θορύβου ανά ώρα</div><p class="lead" style="font-size:13px;margin-bottom:10px">Πάτα μια μπάρα για να ξεκινήσεις άλλη ώρα. Η πιθανότητα αλλάζει αμέσως.</p>${barsHTML(p, P.day, e)}</div>
+    <button class="back" data-act="${S.tab === 'map' ? 'tab-map' : S.different ? 'home' : 'results'}">‹ Πίσω</button>
+    ${S.different ? `<div class="reward">🎲 Κάτι διαφορετικό: ${visits(p.id) ? 'δεν έρχεσαι συχνά εδώ' : 'δεν έχεις ξαναέρθει εδώ'}, αλλά για αυτή τη δουλειά έχει καλές πιθανότητες. Τα φίλτρα σου δεν άλλαξαν.</div>` : ''}
+    <div class="pick-head"><div><h1 style="font-size:25px">${p.name}</h1><div class="when" style="margin-top:4px">${p.type} · ${dayName(P.day)}, ${range(e)}${waitNote(e)}</div></div>${pctBlock(e.p, 'πιθανότητα να πετύχεις τον στόχο', `<br>εύρος ${lo}–${hi}%`)}</div>
+    <div class="say">${mascot(moodOf(e.p), 50)}<div class="bubble"><b>${verdict(e)}</b> ${e.noise} dB: ${noiseJoke(e.noise)}.</div></div>
+    <div><div class="section-title">Πρόβλεψη θορύβου ανά ώρα</div><p class="lead" style="font-size:13px;margin-bottom:10px">Πάτα μια μπάρα για να ξεκινήσεις άλλη ώρα. Η πιθανότητα αλλάζει αμέσως.</p>${barsHTML(p, P.day, e)}
+      <p class="lead" style="font-size:12.5px;margin-top:8px">Ανοιχτό ${hhmm(open)}–${hhmm(close)}. Για ${hrs(P.dur)}, η τελευταία έναρξη είναι στις ${hhmm(close - P.dur)}.${P.day === 0 ? ` Οι ώρες πριν τις ${hhmm(NOW)} έχουν περάσει.` : ''} Γι' αυτό κάποιες μπάρες δεν πατιούνται.</p></div>
     <div class="stats">
       <div class="stat"><b class="t-${nTone(e.noise)}">${e.noise} dB</b><span>θόρυβος</span></div>
-      <div class="stat"><b>${e.crowd}%</b><span>κόσμος</span></div>
+      <div class="stat"><b class="t-${seat(e.crowd)[0]}">${e.crowd}%</b><span>${seat(e.crowd)[1].replace('ελεύθερες ', '')}</span></div>
       <div class="stat"><b>${p.walk}′</b><span>με τα πόδια</span></div>
     </div>
-    <div><div class="section-title">Γιατί αυτή η πρόβλεψη</div><div class="reasons">${r.map(x => `<div class="reason"><span class="sign ${x.v >= 0 ? 'pos' : 'neg'}" aria-label="${x.v >= 0 ? 'Βοηθά' : 'Δυσκολεύει'}">${x.v >= 0 ? '+' : '−'}</span><span>${x.t}</span></div>`).join('')}</div>
-    <p class="lead" style="font-size:13px;margin-top:10px">${confidence(p.id)}</p></div>
-    <div class="facts"><span>${p.cost}</span><span>${p.talk ? 'Επιτρέπεται η ομιλία' : 'Απόλυτη ησυχία'}</span><span>WiFi ${p.wifi >= .8 ? 'πολύ καλό' : p.wifi >= .6 ? 'καλό' : 'μέτριο'}</span><span>Πρίζες: ${p.outlets >= .7 ? 'πολλές' : p.outlets >= .45 ? 'αρκετές' : 'λίγες'}</span></div>
+    <div><div class="section-title">Γιατί αυτή η πρόβλεψη</div><p class="lead" style="font-size:12.5px;margin-bottom:8px">Η μπάρα δείχνει πόσο βαραίνει ο κάθε λόγος.</p>
+      <div class="reasons">${r.map(x => `<div class="reason"><span class="sign ${x.v >= 0 ? 'pos' : 'neg'}" aria-label="${x.v >= 0 ? 'Βοηθά' : 'Δυσκολεύει'}">${x.v >= 0 ? '+' : '−'}</span><span>${x.t}<span class="wbar ${x.v >= 0 ? 'pos' : 'neg'}" aria-hidden="true"><i style="width:${Math.max(6, Math.abs(x.v) / maxW * 100)}%"></i></span></span></div>`).join('')}</div>
+      <p class="lead" style="font-size:13px;margin-top:10px">${confidence(p.id)}</p>
+      <p class="lead" style="font-size:12.5px;margin-top:4px">Ο θόρυβος και ο κόσμος βγαίνουν από μετρήσεις χρηστών όταν κάνουν check-in. Τελευταία ενημέρωση: πριν από 2 ημέρες. Στο mockup τα δεδομένα είναι δείγμα.</p></div>
+    <div class="before"><div class="section-title" style="margin:0">Πριν πας</div>
+      <dl><div><dt>Κόστος</dt><dd>${p.price}</dd></div><div><dt>Τι χρειάζεσαι για να μπεις</dt><dd>${p.entry}</dd></div><div><dt>Ωράριο</dt><dd>${hhmm(open)}–${hhmm(close)}</dd></div></dl>
+      <div class="amen">${AMENITIES.map(([k, l, f]) => `<span class="${f(p) ? 'ok' : 'no'}">${l.replace(/^\S+\s/, '')}</span>`).join('')}</div></div>
     <button class="cta" data-act="begin">Ξεκίνα συνεδρία εδώ</button>
   </div>`;
 }
@@ -482,9 +629,9 @@ function viewMap() {
   const P = S.plan;
   return `<div class="screen">
     <div class="topline"><span class="brand">Χάρτης ανά ώρα</span><span class="sample">Δείγμα δεδομένων</span></div>
-    <p class="lead">Μετακίνησε την ώρα και δες πώς αλλάζει η πιθανότητα σε κάθε χώρο για ${TASKS[P.task].label.toLowerCase()}, ${P.dur === 1 ? '1 ώρα' : `${P.dur} ώρες`}.</p>
+    <p class="lead">Μετακίνησε την ώρα και δες πώς αλλάζει η πιθανότητα επιτυχίας σε κάθε χώρο για ${TASKS[P.task].label.toLowerCase()}, ${hrs(P.dur)}.</p>
     <svg class="map" id="map" viewBox="0 0 360 260" role="group" aria-label="Χάρτης χώρων με την πιθανότητα επιτυχίας"></svg>
-    <div class="legend"><span style="--dot:var(--quiet)">70% και πάνω</span><span style="--dot:var(--mid)">45–69%</span><span style="--dot:var(--loud)">Κάτω από 45%</span><span style="--dot:var(--muted)">Δεν γίνεται</span></div>
+    <div class="legend"><span style="--dot:var(--quiet)">70% και πάνω</span><span style="--dot:var(--mid)">45–69%</span><span style="--dot:var(--loud)">Κάτω από 45%</span><span style="--dot:var(--muted)">Κλειστό ή εκτός φίλτρων</span><span class="sq" style="--dot:var(--quiet-soft)">Πάρκο</span></div>
     <div><label class="label" for="mapHour" style="display:block">Έναρξη: <span id="mapHourText">${hhmm(S.mapHour)}</span>, ${dayName(P.day).toLowerCase()}</label>
       <input type="range" id="mapHour" min="${earliest(P.day)}" max="21" step="1" value="${S.mapHour}"></div>
     <div id="mapCard"></div>
@@ -493,31 +640,38 @@ function viewMap() {
 function drawMap() {
   const svg = document.getElementById('map'); if (!svg) return;
   const P = S.plan;
-  const streets = `<rect class="park" x="120" y="205" width="100" height="55"/>
+  const streets = `<rect class="park" x="120" y="212" width="100" height="48"/>
     <g class="street" stroke-width="9"><path class="street" d="M0 40 L360 112"/><path class="street" d="M0 150 L360 150"/><path class="street" d="M120 0 L120 260"/><path class="street" d="M250 0 L250 260"/><path class="street" d="M30 260 L360 10"/></g>`;
   const pins = PLACES.map(p => {
-    const e = evaluate(p, P.task, S.mapHour, P.dur, P.day);
-    const tone = e ? pTone(e.p) : 'closed';
-    return `<g class="pin" data-act="mapPin" data-id="${p.id}" role="button" tabindex="0" aria-label="${p.name}: ${e ? pct(e.p) + '%' : 'κλειστά αυτή την ώρα'}">
-      ${S.mapPlace === p.id ? `<circle class="sel-ring" cx="${p.x}" cy="${p.y}" r="21"/>` : ''}
-      <circle class="f-${tone}" cx="${p.x}" cy="${p.y}" r="17"/><text class="pin-label" x="${p.x}" y="${p.y}">${e ? pct(e.p) : '–'}</text></g>`;
+    const e = evaluate(p, P.task, S.mapHour, P.dur, P.day), ok = matches(p);
+    const tone = e && ok ? pTone(e.p) : 'closed';
+    const label = !ok ? 'εκτός φίλτρων' : e ? `${pct(e.p)}%` : 'κλειστά αυτή την ώρα';
+    return `<g class="pin${ok ? '' : ' off'}" data-act="mapPin" data-id="${p.id}" role="button" tabindex="0" aria-label="${p.name}: ${label}">
+      ${S.mapPlace === p.id ? `<circle class="sel-ring" cx="${p.x}" cy="${p.y}" r="22"/>` : ''}
+      <circle class="f-${tone}" cx="${p.x}" cy="${p.y}" r="18"/><text class="pin-label" x="${p.x}" y="${p.y}">${e && ok ? pct(e.p) + '%' : '–'}</text>
+      <text class="pin-name" x="${p.x}" y="${p.y + 31}">${p.short}</text></g>`;
   }).join('');
-  svg.innerHTML = `${streets}<circle class="you" cx="140" cy="160" r="5"/><text class="you-t" x="149" y="172">Σχολή</text>${pins}`;
+  svg.innerHTML = `${streets}<circle class="you" cx="140" cy="160" r="5"/><text class="you-t" x="132" y="172" text-anchor="end">Σχολή</text>${pins}`;
   const p = byId(S.mapPlace), e = evaluate(p, P.task, S.mapHour, P.dur, P.day);
   document.getElementById('mapHourText').textContent = hhmm(S.mapHour);
-  document.getElementById('mapCard').innerHTML = e
-    ? `<button class="pick" data-act="open" data-id="${p.id}" data-h="${S.mapHour}"><div class="pick-head"><div><h2>${p.name}</h2><div class="when">${range(e)} · ${e.noise} dB · ${p.walk} λεπτά</div><div class="when" style="color:var(--accent);margin-top:4px">Δες λεπτομέρειες ›</div></div>${pctBlock(e.p, 'πιθανότητα')}</div></button>`
-    : `<div class="empty"><b>${p.name}</b><br>Δεν είναι ανοιχτό για ${P.dur === 1 ? '1 ώρα' : `${P.dur} ώρες`} από τις ${hhmm(S.mapHour)}. Δοκίμασε άλλη ώρα.</div>`;
+  document.getElementById('mapCard').innerHTML = !matches(p)
+    ? `<div class="empty"><b>${p.name}</b><br>Δεν ταιριάζει με τα φίλτρα σου στην αρχική οθόνη.</div>`
+    : e
+    ? `<button class="pick" data-act="open" data-id="${p.id}" data-h="${S.mapHour}"><div class="pick-head"><div><h2>${p.name}</h2><div class="when">${range(e)} · ${e.noise} dB · ${p.walk} λεπτά</div><div style="margin-top:6px">${seatTag(e.crowd)}</div><div class="when" style="color:var(--accent);margin-top:6px;font-weight:600">Δες λεπτομέρειες ›</div></div>${pctBlock(e.p, 'πιθανότητα<br>επιτυχίας')}</div></button>`
+    : `<div class="empty"><b>${p.name}</b><br>Δεν είναι ανοιχτό για ${hrs(P.dur)} από τις ${hhmm(S.mapHour)}. Δοκίμασε άλλη ώρα.</div>`;
 }
+const elapsed = s => s.done + (s.since ? Math.floor((Date.now() - s.since) / 1000) : 0);
+const remaining = s => Math.max(0, s.total - elapsed(s));
 function viewSession() {
-  const s = S.session;
+  const s = S.session, paused = !s.since;
   const heights = [18, 34, 26, 44, 30, 52, 24, 38, 20, 46, 28, 16];
   return `<div class="screen"><div class="session">
     <div><div class="kicker">${TASKS[S.plan.task].label}</div><h1 style="margin-top:4px">${byId(s.place).name}</h1></div>
-    ${mascot('zen', 96)}
-    <div class="pulse" aria-hidden="true">${heights.map((h, i) => `<i style="height:${h}px;animation-delay:${i * .11}s"></i>`).join('')}</div>
-    <div><div class="timer" id="timer">${fmt(s.total)}</div><div class="lead" style="margin-top:6px">απομένουν · η πρόβλεψη ήταν ${pct(s.p)}%</div></div>
-    <p class="lead" style="max-width:30ch">Στο mockup δεν χρειάζεται να περιμένεις. Πάτα το κουμπί για να δεις τι γίνεται στο τέλος.</p>
+    ${mascot(paused ? 'ok' : 'zen', 88)}
+    <div class="pulse${paused ? ' paused' : ''}" aria-hidden="true">${heights.map((h, i) => `<i style="height:${h}px;animation-delay:${i * .11}s"></i>`).join('')}</div>
+    <div><div class="timer" id="timer">${fmt(remaining(s))}</div><div class="lead" style="margin-top:6px">${paused ? 'σε παύση' : 'απομένουν'} · η πρόβλεψη ήταν ${pct(s.p)}%</div></div>
+    <div class="timer-ctrl"><button class="ghost" id="pause" data-act="pause">${paused ? '▶ Συνέχεια' : '⏸ Παύση'}</button><button class="ghost" data-act="cancel">Ακύρωση</button></div>
+    <p class="lead" style="max-width:32ch;font-size:13px">Στο mockup δεν χρειάζεται να περιμένεις. Πάτα «Τέλος συνεδρίας» για να δεις τι γίνεται στο τέλος. Η «Ακύρωση» δεν κρατά τη συνεδρία.</p>
     <button class="cta" data-act="finish">Τέλος συνεδρίας</button>
   </div></div>`;
 }
@@ -525,7 +679,7 @@ function viewRate() {
   const r = S.rating;
   const opt = (act, v, cur, label) => `<button class="chip" id="${act}-${String(v).replace('.', '_')}" data-act="${act}" data-v="${v}" aria-pressed="${cur === v}">${label}</button>`;
   return `<div class="screen">
-    <div class="say">${mascot(r.outcome === null ? 'ok' : r.outcome === 0 ? 'ugh' : r.outcome === 1 ? 'zen' : 'ok', 62)}<div style="min-width:0"><div class="kicker">${byId(S.session.place).name}</div><h1 style="margin-top:2px">Πώς πήγε;</h1><p class="lead" style="margin-top:4px">Με κάθε απάντηση ο Ψιτ προβλέπει καλύτερα. Κερδίζεις και 10 πόντους.</p></div></div>
+    <div class="say">${mascot(r.outcome === null ? 'ok' : r.outcome === 0 ? 'ugh' : r.outcome === 1 ? 'zen' : 'ok', 56)}<div style="min-width:0"><div class="kicker">${byId(S.session.place).name}</div><h1 style="margin-top:2px">Πώς πήγε;</h1><p class="lead" style="margin-top:4px">Με κάθε απάντηση ο Ψιτ προβλέπει καλύτερα.</p></div></div>
     <div class="group">
       <div><div class="label">Πέτυχες τον στόχο σου;</div><div class="chips">${opt('out', 1, r.outcome, 'Ναι')}${opt('out', .5, r.outcome, 'Εν μέρει')}${opt('out', 0, r.outcome, 'Όχι')}</div></div>
       <div><div class="label">Ο θόρυβος σε σχέση με την πρόβλεψη (${S.session.noise} dB);</div><div class="chips">${opt('noi', -1, r.noise, 'Πιο ήσυχα')}${opt('noi', 0, r.noise, 'Όπως τον περίμενα')}${opt('noi', 1, r.noise, 'Πιο δυνατά')}</div></div>
@@ -536,34 +690,42 @@ function viewRate() {
 function viewLearned() {
   const l = S.learned;
   return `<div class="screen">
-    <div class="say">${mascot(l.outcome === 0 ? 'ok' : 'zen', 62)}<div style="min-width:0"><div class="kicker">Ο Ψιτ έμαθε κάτι νέο</div><h1 style="margin-top:2px">${l.err > .05 ? 'Πήγε καλύτερα απ’ όσο περίμενα!' : l.err < -.05 ? 'Πήγε χειρότερα απ’ όσο περίμενα' : 'Η πρόβλεψη έπεσε μέσα!'}</h1></div></div>
-    <div class="reward">⭐ +10 πόντοι${l.badge ? ` · Νέο παράσημο: ${l.badge.emo} ${l.badge.name}` : ''}</div>
+    <div class="say">${mascot(l.outcome === 0 ? 'ok' : 'zen', 56)}<div style="min-width:0"><div class="kicker">Ο Ψιτ έμαθε κάτι νέο</div><h1 style="margin-top:2px">${l.err > .05 ? 'Πήγε καλύτερα απ’ όσο περίμενα!' : l.err < -.05 ? 'Πήγε χειρότερα απ’ όσο περίμενα' : 'Η πρόβλεψη έπεσε μέσα!'}</h1></div></div>
     <div class="delta-box"><div class="kicker">Νέα πρόβλεψη για ${byId(l.place).name}, ${hhmm(l.start)}</div>
       <div class="delta"><span>${pct(l.before)}%</span><span class="arrow">→</span><span class="t-${pTone(l.after)}">${pct(l.after)}%</span></div></div>
     <div class="reasons">${l.notes.map(n => `<div class="reason"><span class="sign pos">✓</span><span>${n}</span></div>`).join('')}</div>
+    <p class="lead" style="font-size:13px">⭐ +10 πόντοι${l.badge ? ` · Νέο παράσημο: ${l.badge.emo} ${l.badge.name}` : ''}</p>
     <button class="cta" data-act="results-new">Δες τις νέες προτάσεις</button>
     <button class="ghost" data-act="tab-me">Δες το προφίλ σου</button>
   </div>`;
 }
 function viewMe() {
-  const u = S.u, n = u.history.length;
-  const acc = Math.round(u.history.reduce((a, h) => a + 1 - Math.abs(h.outcome - h.p), 0) / n * 100);
-  const fit = u.hourFit.map((v, i) => ({ h:i + H0, v:1 / (1 + Math.exp(-v * 1.6)) }));
-  const best = [...fit].sort((a, b) => b.v - a.v)[0];
-  const places = PLACES.filter(p => visits(p.id)).sort((a, b) => u.aff[b.id] - u.aff[a.id]);
+  const u = S.u, n = u.history.length, pts = n * 10, lvl = Math.floor(pts / 50);
+  const tabs = [['habits', 'Συνήθειες'], ['history', 'Ιστορικό'], ['badges', 'Παράσημα']];
+  let body = '';
+  if (S.meTab === 'habits') {
+    const acc = Math.round(u.history.reduce((a, h) => a + 1 - Math.abs(h.outcome - h.p), 0) / n * 100);
+    const fit = u.hourFit.map((v, i) => ({ h:i + H0, v:1 / (1 + Math.exp(-v * 1.6)) }));
+    const best = [...fit].sort((a, b) => b.v - a.v)[0];
+    const places = PLACES.filter(p => visits(p.id)).sort((a, b) => u.aff[b.id] - u.aff[a.id]);
+    body = `<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="stat"><b>${n}</b><span>συνεδρίες</span></div>
+      <div class="stat"><b>${acc}%</b><span>ακρίβεια προβλέψεων</span></div></div>
+    <div><div class="section-title">Πότε αποδίδεις</div><p class="lead" style="font-size:13px;margin-bottom:10px">Καλύτερη ώρα: γύρω στις ${hhmm(best.h)}.</p>
+      <div class="bars" style="height:80px">${fit.map(f => `<div class="bar on c-${f.v >= .62 ? 'quiet' : f.v >= .45 ? 'mid' : 'loud'}" title="${hhmm(f.h)}"><i style="height:${f.v * 100}%"></i></div>`).join('')}</div>
+      <div class="hours" aria-hidden="true">${fit.map(f => `<span>${(f.h - H0) % 3 === 0 ? f.h : ''}</span>`).join('')}</div></div>
+    <div><div class="section-title">Οι χώροι σου</div><div class="rows">${places.map(p => { const a = u.aff[p.id], t = a >= .15 ? 'quiet' : a <= -.15 ? 'loud' : 'mid'; return `<button class="row" data-act="openBest" data-id="${p.id}"><div><b>${p.name}</b><span class="sub">${visits(p.id)} ${visits(p.id) === 1 ? 'συνεδρία' : 'συνεδρίες'}</span></div><span class="seat ${t}">${t === 'quiet' ? '👍 Σου ταιριάζει' : t === 'loud' ? '👎 Δεν σου ταιριάζει' : 'Ουδέτερο'}</span></button>`; }).join('')}</div></div>`;
+  } else if (S.meTab === 'history') {
+    body = `<div class="rows">${u.history.slice(0, 10).map(h => `<div class="row"><div><b>${byId(h.place).name}</b><span class="sub">${TASKS[h.task].emo} ${TASKS[h.task].label} · ${h.when}</span></div><span class="sub" style="flex:none;text-align:right">Πρόβλεψη ${pct(h.p)}%<br><b style="color:var(--fg)">${h.outcome === 1 ? '✓ Το πέτυχες' : h.outcome === .5 ? '≈ Εν μέρει' : '✗ Δεν το πέτυχες'}</b></span></div>`).join('')}</div>`;
+  } else {
+    body = `<p class="howto"><b>Πώς λειτουργούν:</b> παίρνεις 10 πόντους για κάθε συνεδρία που βαθμολογείς και ανεβαίνεις επίπεδο κάθε 50 πόντους. Τα παράσημα τα κερδίζεις με τις συνεδρίες σου, όποιο κι αν ήταν το αποτέλεσμα. Είναι μόνο για διασκέδαση και δεν αλλάζουν τις προτάσεις σου. Αυτές αλλάζουν μόνο από το αν πέτυχες τον στόχο σου.</p>
+    <div class="badges">${badgeList().map(b => `<div class="badge ${b.got ? 'got' : 'locked'}"><span class="emo">${b.emo}</span><b>${b.name}</b>${b.desc}<div class="prog" aria-label="${b.cur} από ${b.goal}"><i style="width:${b.cur / b.goal * 100}%"></i></div><span class="badge-n">${b.got ? '✓ Το κέρδισες' : `${b.cur} / ${b.goal}`}</span></div>`).join('')}</div>`;
+  }
   return `<div class="screen">
     <div class="topline"><span class="brand">Το προφίλ μου</span><span class="sample">Δείγμα προφίλ</span></div>
-    <div class="level">${mascot('zen', 54)}<div><b>Επίπεδο ${Math.floor(n * 10 / 50) + 1}: ${['Αρχάριος', 'Κυνηγός Ησυχίας', 'Θρύλος της Σιωπής'][Math.min(2, Math.floor(n * 10 / 50))]}</b><div class="xp"><i style="width:${(n * 10 % 50) / 50 * 100}%"></i></div><small>${n * 10} πόντοι · ${50 - n * 10 % 50} ακόμη για το επόμενο επίπεδο</small></div></div>
-    <div><div class="section-title">Τα παράσημά σου</div><div class="badges">${badgeList().map(b => `<div class="badge ${b.got ? 'got' : 'locked'}"><span class="emo">${b.emo}</span><b>${b.name}</b>${b.got ? 'Το κέρδισες' : b.desc}</div>`).join('')}</div></div>
-    <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-      <div class="stat"><b>${n}</b><span>συνεδρίες</span></div>
-      <div class="stat"><b>${acc}%</b><span>ακρίβεια προβλέψεων</span></div>
-    </div>
-    <div><div class="section-title">Πότε αποδίδεις</div><p class="lead" style="font-size:13px;margin-bottom:10px">Η καλύτερη ώρα σου μέχρι τώρα είναι γύρω στις ${hhmm(best.h)}.</p>
-      <div class="bars" style="height:84px">${fit.map(f => `<div class="bar on c-${f.v >= .62 ? 'quiet' : f.v >= .45 ? 'mid' : 'loud'}" title="${hhmm(f.h)}"><i style="height:${f.v * 100}%"></i></div>`).join('')}</div>
-      <div class="hours" aria-hidden="true">${fit.map(f => `<span>${(f.h - H0) % 3 === 0 ? f.h : ''}</span>`).join('')}</div></div>
-    <div><div class="section-title">Οι χώροι σου</div><div class="rows">${places.map(p => { const a = u.aff[p.id]; return `<div class="row"><div><b>${p.name}</b><span class="sub">${visits(p.id)} ${visits(p.id) === 1 ? 'συνεδρία' : 'συνεδρίες'}</span></div><span class="sub t-${a >= .15 ? 'quiet' : a <= -.15 ? 'loud' : 'mid'}" style="flex:none;font-weight:600">${a >= .15 ? 'Σου ταιριάζει' : a <= -.15 ? 'Δεν σου ταιριάζει' : 'Ουδέτερο'}</span></div>`; }).join('')}</div></div>
-    <div><div class="section-title">Πρόσφατες συνεδρίες</div><div class="rows">${u.history.slice(0, 5).map(h => `<div class="row"><div><b>${byId(h.place).name}</b><span class="sub">${TASKS[h.task].label} · ${h.when}</span></div><span class="sub" style="flex:none;text-align:right">Πρόβλεψη ${pct(h.p)}%<br><b style="color:var(--fg)">${h.outcome === 1 ? 'Το πέτυχες' : h.outcome === .5 ? 'Εν μέρει' : 'Δεν το πέτυχες'}</b></span></div>`).join('')}</div></div>
+    <div class="level">${mascot('zen', 44)}<div><b>Επίπεδο ${lvl + 1}: ${['Αρχάριος', 'Κυνηγός Ησυχίας', 'Θρύλος της Σιωπής'][Math.min(2, lvl)]}</b><div class="xp"><i style="width:${(pts % 50) / 50 * 100}%"></i></div><small>${pts} πόντοι · ${50 - pts % 50} ακόμη για το επόμενο επίπεδο</small></div></div>
+    <div class="seg" role="group" aria-label="Ενότητες προφίλ">${tabs.map(([k, l]) => `<button id="me-${k}" data-act="meTab" data-v="${k}" aria-pressed="${S.meTab === k}">${l}</button>`).join('')}</div>
+    ${body}
     <button class="ghost" data-act="reset">Επαναφορά του δείγματος</button>
   </div>`;
 }
@@ -590,60 +752,91 @@ function render(keepScroll) {
   if (keepScroll && focusId) document.getElementById(focusId)?.focus({ preventScroll:true });
 }
 const fmt = sec => `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+const rankOf = id => recommend().findIndex(e => e.place.id === id) + 1;
 
+/* V2: smaller, confidence-weighted updates, and messages that match what actually happened. */
 function submitRating() {
   const s = S.session, r = S.rating, u = S.u, P = S.plan, p = byId(s.place);
   const before = evaluate(p, P.task, s.start, P.dur, P.day).p;
+  const rankBefore = rankOf(p.id);
   const hadBadges = new Set(badgeList().filter(b => b.got).map(b => b.name));
   const err = r.outcome - s.p;
-  u.aff[p.id] += .6 * err;
-  for (let h = s.start; h < s.start + P.dur; h++) u.hourFit[h - H0] += .15 * err;
-  u.offset[p.id] += r.noise * 3;
+  const k = 1 / Math.sqrt(1 + visits(p.id));
+  u.aff[p.id] += .5 * k * err;
+  for (let h = s.start; h < s.start + P.dur; h++) u.hourFit[h - H0] += .12 * err;
+  u.offset[p.id] += r.noise * 2;
   u.history.unshift({ place:p.id, task:P.task, when:`${dayName(P.day)}, ${hhmm(s.start)}`, p:s.p, outcome:r.outcome });
+  saveProfile();
   const after = evaluate(p, P.task, s.start, P.dur, P.day).p;
+  const rankAfter = rankOf(p.id);
   const notes = [];
-  notes.push(err > .05 ? `Πήγε καλύτερα από την πρόβλεψη, οπότε ο χώρος ανεβαίνει στις προτάσεις σου.` : err < -.05 ? `Πήγε χειρότερα από την πρόβλεψη, οπότε ο χώρος πέφτει στις προτάσεις σου.` : 'Το αποτέλεσμα ήταν κοντά στην πρόβλεψη, οπότε το μοντέλο άλλαξε ελάχιστα.');
-  if (Math.abs(err) > .05) notes.push(`Ενημερώθηκε και το πόσο καλά αποδίδεις γύρω στις ${hhmm(s.start)}.`);
-  if (r.noise) notes.push(`Διόρθωσα τον προβλεπόμενο θόρυβο εδώ κατά ${r.noise > 0 ? '+' : '−'}3 dB, και αυτό επηρεάζει τη νέα πρόβλεψη.`);
+  notes.push(err > .05 ? 'Πήγε καλύτερα από την πρόβλεψη, οπότε η πιθανότητα εδώ ανέβηκε.' : err < -.05 ? 'Πήγε χειρότερα από την πρόβλεψη, οπότε η πιθανότητα εδώ έπεσε.' : 'Το αποτέλεσμα ήταν κοντά στην πρόβλεψη, οπότε το μοντέλο άλλαξε ελάχιστα.');
+  if (rankBefore && rankAfter) {
+    if (rankAfter > rankBefore) notes.push(`Στις προτάσεις σου ο χώρος έπεσε από την ${rankBefore}η στην ${rankAfter}η θέση.`);
+    else if (rankAfter < rankBefore) notes.push(`Στις προτάσεις σου ο χώρος ανέβηκε από την ${rankBefore}η στην ${rankAfter}η θέση.`);
+    else notes.push(`Ο χώρος μένει ${rankAfter}ος στις προτάσεις σου${err < -.05 && rankAfter === 1 ? ', γιατί οι υπόλοιποι έχουν ακόμη χαμηλότερη πιθανότητα για αυτή τη δουλειά' : ''}.`);
+  }
+  if (r.noise) notes.push(`Διόρθωσα τον προβλεπόμενο θόρυβο εδώ κατά ${r.noise > 0 ? '+' : '−'}2 dB.`);
+  notes.push(`Μία βαθμολογία αλλάζει την πρόβλεψη λίγο. Όσο περισσότερες συνεδρίες κάνεις εδώ, τόσο πιο σταθερή γίνεται.`);
   const badge = badgeList().find(b => b.got && !hadBadges.has(b.name));
   const outcome = r.outcome;
   S.learned = { place:p.id, start:s.start, before, after, notes, badge, outcome, err };
   S.session = null; S.rating = { outcome:null, noise:0 };
   S.view = 'learned'; render();
-  if (outcome > 0 || badge) confetti();
+  if (outcome > 0) confetti();
+}
+function different() {
+  const recs = recommend();
+  const pool = recs.slice(1).filter(e => e.p >= .45);
+  const cands = (pool.length ? pool : recs.slice(1)).sort((a, b) => visits(a.place.id) - visits(b.place.id) || b.p - a.p);
+  const fewest = visits(cands[0].place.id);
+  const same = cands.filter(e => visits(e.place.id) === fewest);
+  const pick = same[Math.floor(Math.random() * same.length)];
+  S.place = pick.place.id; S.start = pick.start; S.different = true; S.view = 'place'; render();
 }
 
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act, v = b.dataset.v;
+  if (a !== 'start' && a !== 'begin') S.different = a === 'different' ? S.different : false;
   if (a === 'task') { S.plan.task = v; render(true); }
   else if (a === 'dur') { S.plan.dur = +v; render(true); }
-  else if (a === 'day') { S.plan.day = +v; S.mapHour = Math.max(S.mapHour, earliest(+v)); render(true); }
+  else if (a === 'when') { S.plan.when = v; S.plan.day = v === 'tomorrow' ? 1 : 0; S.mapHour = Math.max(S.mapHour, earliest(S.plan.day)); render(true); }
   else if (a === 'walk') { S.plan.walk = +v; render(true); }
   else if (a === 'after') { S.plan.after = !S.plan.after; render(true); }
-  else if (a === 'surprise') {
-    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-    S.plan.task = pick(Object.keys(TASKS)); S.plan.dur = pick([1, 2, 3]); S.plan.day = pick([0, 1]); S.plan.walk = pick([10, 20]);
-    S.mapHour = Math.max(S.mapHour, earliest(S.plan.day));
-    render(true);
-  }
+  else if (a === 'more') { S.moreOpen = !S.moreOpen; render(true); }
+  else if (a === 'kind') { S.plan.kind = v; render(true); }
+  else if (a === 'need') { const n = S.plan.need; S.plan.need = n.includes(v) ? n.filter(x => x !== v) : [...n, v]; render(true); }
+  else if (a === 'clear') { S.plan.kind = 'all'; S.plan.need = []; render(true); }
+  else if (a === 'different') different();
   else if (a === 'results' || a === 'results-new') { S.tab = 'plan'; S.view = 'results'; render(); }
   else if (a === 'home' || a === 'tab-plan') { S.tab = 'plan'; S.view = 'home'; render(); }
   else if (a === 'tab-map') { S.tab = 'map'; S.view = 'map'; render(); }
   else if (a === 'tab-me') { S.tab = 'me'; S.view = 'me'; render(); }
+  else if (a === 'meTab') { S.meTab = v; render(true); }
   else if (a === 'open') { S.place = b.dataset.id; S.start = +b.dataset.h; S.view = 'place'; render(); }
+  else if (a === 'openBest') {
+    const e = bestForPlace(byId(b.dataset.id), S.plan);
+    if (e) { S.place = e.place.id; S.start = e.start; S.view = 'place'; render(); }
+  }
   else if (a === 'start') { S.start = +b.dataset.h; render(true); }
   else if (a === 'mapPin') { S.mapPlace = b.dataset.id; drawMap(); }
   else if (a === 'begin') {
     const e = evaluate(byId(S.place), S.plan.task, S.start, S.plan.dur, S.plan.day);
-    S.session = { place:S.place, start:S.start, p:e.p, noise:e.noise, total:S.plan.dur * 3600, began:Date.now() };
+    S.session = { place:S.place, start:S.start, p:e.p, noise:e.noise, total:S.plan.dur * 3600, done:0, since:Date.now() };
     S.view = 'session'; render();
   }
+  else if (a === 'pause') {
+    const s = S.session;
+    if (s.since) { s.done = elapsed(s); s.since = null; } else s.since = Date.now();
+    render(true);
+  }
+  else if (a === 'cancel') { S.session = null; S.view = 'place'; render(); }
   else if (a === 'finish') { S.view = 'rate'; render(); }
   else if (a === 'out') { S.rating.outcome = +v; render(true); }
   else if (a === 'noi') { S.rating.noise = +v; render(true); }
   else if (a === 'submit') submitRating();
-  else if (a === 'reset') { S.u = seedProfile(); render(); }
+  else if (a === 'reset') { S.u = seedProfile(); saveProfile(); render(); }
 });
 document.addEventListener('keydown', ev => {
   if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('.pin')) {
@@ -655,9 +848,10 @@ document.addEventListener('input', ev => {
 });
 setInterval(() => {
   const t = document.getElementById('timer');
-  if (t && S.session) t.textContent = fmt(Math.max(0, S.session.total - Math.floor((Date.now() - S.session.began) / 1000)));
+  if (t && S.session) t.textContent = fmt(remaining(S.session));
 }, 1000);
 render();
 </script>
 
-</body></html>
+</body>
+</html>
